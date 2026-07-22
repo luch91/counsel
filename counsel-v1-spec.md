@@ -129,7 +129,7 @@ Smallest thing that proves the thesis, testnet-first. Two candidate slices exist
 3. ~~Delegation module~~ — deferred to v1.1 because v1 never holds keys or redeems delegated permissions.
 4. ~~Job 0 receipt keeper~~ — implemented as a validated JSON receipt store with per-escrow queries.
 5. ~~**Mode C (NLA) first**~~ — implemented: demand drafting, oracle-neutrality checks, fulfillment review, and confirmation-gated wrappers for create/fulfill/status/arbitrate/collect.
-6. Demo script (offline safety demo complete; live NLA testnet run pending), docs, coverage-gap issue, ship v1.
+6. Demo script (offline safety demo and local Anvil create/fulfill integration complete; live Sepolia run pending), docs, coverage-gap issue, ship v1.
 7. Mode A/B (GenLayer supervision) as v1.1.
 8. Mode C extended to Alkahest's composable arbiters as v1.2, once NLA proves the pattern.
 

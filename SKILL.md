@@ -27,6 +27,10 @@ NLA-backed Mode C only: a single-wallet-oracle escrow where one LLM call reads a
 
 The `nla` CLI (`npm install -g nla`) is the execution layer Counsel wraps. See `counsel-v1-spec.md` for the full confirmed command surface.
 
+For local-chain verification, install Bun and Foundry/Anvil, start a disposable Anvil node on port 8545, then run `npm run local:deploy` followed by `npm run local:smoke`. Generated deployments, logs, and receipts stay under `data/` and are not committed.
+
+The published NLA 1.1.1 package does not expose `escrow:arbitrate`. Counsel detects that capability at runtime and refuses manual arbitration before confirmation when unavailable; use a compatible future CLI or an external oracle service for that phase.
+
 ## Modules
 
 - `src/receipts/` — append-only receipt log (Job 0), written to before/after every `nla` call.

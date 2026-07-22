@@ -14,6 +14,13 @@ const amountSchema = z
     "Amount must be positive",
   );
 
+const runtimeOptionsSchema = z.object({
+  deployment: z.string().trim().min(1).optional(),
+  rpcUrl: z.string().url().optional(),
+});
+export type RuntimeOptions = z.infer<typeof runtimeOptionsSchema>;
+export type StatusOptions = Pick<RuntimeOptions, "deployment">;
+
 export interface NlaCommand {
   executable: "nla";
   args: string[];
@@ -28,26 +35,26 @@ export const createEscrowInputSchema = z.object({
   arbitrationProvider: z.enum(["OpenAI", "Anthropic", "OpenRouter"]).optional(),
   arbitrationModel: z.string().trim().min(1).optional(),
   arbitrationPrompt: z.string().trim().min(1).optional(),
-});
+}).merge(runtimeOptionsSchema);
 export type CreateEscrowInput = z.infer<typeof createEscrowInputSchema>;
 
 export const fulfillEscrowInputSchema = z.object({
   escrowUid: uidSchema,
   fulfillment: z.string().trim().min(1),
   oracle: addressSchema,
-});
+}).merge(runtimeOptionsSchema);
 export type FulfillEscrowInput = z.infer<typeof fulfillEscrowInputSchema>;
 
 export const collectEscrowInputSchema = z.object({
   escrowUid: uidSchema,
   fulfillmentUid: uidSchema,
-});
+}).merge(runtimeOptionsSchema);
 export type CollectEscrowInput = z.infer<typeof collectEscrowInputSchema>;
 
 export const arbitrateEscrowInputSchema = z.object({
   escrowUid: z.union([uidSchema, z.literal("all")]),
   auto: z.boolean().default(false),
-});
+}).merge(runtimeOptionsSchema);
 export type ArbitrateEscrowInput = z.input<typeof arbitrateEscrowInputSchema>;
 
 export function createEscrowCommand(input: CreateEscrowInput): NlaCommand {
@@ -62,37 +69,57 @@ export function createEscrowCommand(input: CreateEscrowInput): NlaCommand {
   addOptional(args, "--arbitration-provider", parsed.arbitrationProvider);
   addOptional(args, "--arbitration-model", parsed.arbitrationModel);
   addOptional(args, "--arbitration-prompt", parsed.arbitrationPrompt);
+  addRuntimeOptions(args, parsed);
   return command(args);
 }
 
 export function fulfillEscrowCommand(input: FulfillEscrowInput): NlaCommand {
   const parsed = fulfillEscrowInputSchema.parse(input);
-  return command([
+  const args = [
     "escrow:fulfill",
     "--escrow-uid", parsed.escrowUid,
     "--fulfillment", parsed.fulfillment,
     "--oracle", parsed.oracle,
-  ]);
+  ];
+  addRuntimeOptions(args, parsed);
+  return command(args);
 }
 
 export function collectEscrowCommand(input: CollectEscrowInput): NlaCommand {
   const parsed = collectEscrowInputSchema.parse(input);
-  return command([
+  const args = [
     "escrow:collect",
     "--escrow-uid", parsed.escrowUid,
     "--fulfillment-uid", parsed.fulfillmentUid,
-  ]);
+  ];
+  addRuntimeOptions(args, parsed);
+  return command(args);
 }
 
 export function arbitrateEscrowCommand(input: ArbitrateEscrowInput): NlaCommand {
   const parsed = arbitrateEscrowInputSchema.parse(input);
   const args = ["escrow:arbitrate", "--escrow-uid", parsed.escrowUid];
   if (parsed.auto) args.push("--auto");
+  addRuntimeOptions(args, parsed);
   return command(args);
 }
 
-export function statusCommand(escrowUid: string): NlaCommand {
-  return command(["escrow:status", "--escrow-uid", uidSchema.parse(escrowUid)]);
+export function helpCommand(): NlaCommand {
+  return command(["help"]);
+}
+
+export interface NlaCapabilities {
+  arbitrate: boolean;
+}
+
+export function detectCapabilities(helpOutput: string): NlaCapabilities {
+  return { arbitrate: /(^|\s)escrow:arbitrate(?:\s|$)/m.test(helpOutput) };
+}
+
+export function statusCommand(escrowUid: string, options: StatusOptions = {}): NlaCommand {
+  const args = ["escrow:status", "--escrow-uid", uidSchema.parse(escrowUid)];
+  addOptional(args, "--deployment", options.deployment);
+  return command(args);
 }
 
 export function networkCommand(): NlaCommand {
@@ -121,6 +148,14 @@ function command(args: string[]): NlaCommand {
 
 function addOptional(args: string[], flag: string, value: string | undefined): void {
   if (value !== undefined) args.push(flag, value);
+}
+
+function addRuntimeOptions(
+  args: string[],
+  options: { deployment?: string; rpcUrl?: string },
+): void {
+  addOptional(args, "--deployment", options.deployment);
+  addOptional(args, "--rpc-url", options.rpcUrl);
 }
 
 function assertNoPrivateKey(args: string[]): void {

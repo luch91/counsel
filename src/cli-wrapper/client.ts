@@ -5,8 +5,10 @@ import {
   assertSafeNetwork,
   collectEscrowCommand,
   createEscrowCommand,
+  detectCapabilities,
   detectNetwork,
   fulfillEscrowCommand,
+  helpCommand,
   networkCommand,
   statusCommand,
   walletShowCommand,
@@ -15,6 +17,8 @@ import {
   type CreateEscrowInput,
   type FulfillEscrowInput,
   type NlaCommand,
+  type NlaCapabilities,
+  type StatusOptions,
   type SafeNetwork,
 } from "./commands.js";
 import { spawnCommand, type CommandResult, type CommandRunner } from "./runner.js";
@@ -58,12 +62,17 @@ export class NlaClient {
     return this.read("network", networkCommand());
   }
 
+  async capabilities(): Promise<NlaCapabilities> {
+    const result = await this.read("help", helpCommand());
+    return detectCapabilities(`${result.stdout}\n${result.stderr}`);
+  }
+
   walletShow(): Promise<CommandResult> {
     return this.read("wallet-show", walletShowCommand());
   }
 
-  status(escrowUid: string): Promise<CommandResult> {
-    return this.read("escrow-status", statusCommand(escrowUid), escrowUid);
+  status(escrowUid: string, options: StatusOptions = {}): Promise<CommandResult> {
+    return this.read("escrow-status", statusCommand(escrowUid, options), escrowUid);
   }
 
   create(input: CreateEscrowInput): Promise<MutationResult> {
@@ -79,7 +88,13 @@ export class NlaClient {
     );
   }
 
-  arbitrate(input: ArbitrateEscrowInput): Promise<MutationResult> {
+  async arbitrate(input: ArbitrateEscrowInput): Promise<MutationResult> {
+    const capabilities = await this.capabilities();
+    if (!capabilities.arbitrate) {
+      throw new Error(
+        "The installed NLA CLI does not support escrow:arbitrate. Upgrade to a compatible release or use an external oracle service.",
+      );
+    }
     return this.mutate(
       "escrow-arbitrate",
       arbitrateEscrowCommand(input),

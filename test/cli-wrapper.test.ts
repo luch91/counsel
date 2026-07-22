@@ -4,6 +4,8 @@ import {
   NlaClient,
   createEscrowCommand,
   detectNetwork,
+  detectCapabilities,
+  resolveSpawnInvocation,
   type CommandRunner,
 } from "../src/cli-wrapper/index.js";
 
@@ -48,6 +50,19 @@ describe("NLA commands", () => {
 
   it("detects supported networks without confusing base-sepolia with sepolia", () => {
     expect(detectNetwork("Current network: base-sepolia")).toBe("base-sepolia");
+  });
+
+  it("detects arbitration support from the installed CLI help surface", () => {
+    expect(detectCapabilities("escrow:create  Create\nescrow:arbitrate  Arbitrate").arbitrate).toBe(true);
+    expect(detectCapabilities("escrow:create  Create\nescrow:collect  Collect").arbitrate).toBe(false);
+  });
+
+  it("invokes the NLA Bun client directly on Windows without a shell", () => {
+    const command = createEscrowCommand({ demand: "Deliver", amount: "1", token, oracle });
+    const invocation = resolveSpawnInvocation(command, "win32", { APPDATA: "C:\\Users\\test\\AppData\\Roaming" });
+    expect(invocation.executable).toMatch(/node_modules[\\/]bun[\\/]bin[\\/]bun\.exe$/);
+    expect(invocation.args[0]).toMatch(/node_modules[\\/]nla[\\/]dist[\\/]cli[\\/]client[\\/]create-escrow\.js$/);
+    expect(invocation.args.slice(1)).toEqual(command.args.slice(1));
   });
 });
 
@@ -102,5 +117,20 @@ describe("NlaClient confirmation gate", () => {
     await expect(client.create({ demand: "Deliver", amount: "1", token, oracle })).rejects.toThrow(
       /expected sepolia/,
     );
+  });
+
+  it("refuses arbitration before confirmation when the installed CLI lacks the command", async () => {
+    const store = new MemoryStore();
+    const confirmer = vi.fn(async () => true);
+    const client = new NlaClient({
+      receiptStore: store,
+      network: "anvil",
+      runner: async () => ({ exitCode: 0, stdout: "escrow:create\nescrow:collect", stderr: "" }),
+      confirmer,
+    });
+    await expect(
+      client.arbitrate({ escrowUid: `0x${"a".repeat(64)}`, auto: false }),
+    ).rejects.toThrow(/does not support escrow:arbitrate/);
+    expect(confirmer).not.toHaveBeenCalled();
   });
 });

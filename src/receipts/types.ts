@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const receiptActionSchema = z.enum([
+  "help",
   "network",
   "wallet-show",
   "escrow-create",

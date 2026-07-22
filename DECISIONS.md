@@ -4,6 +4,24 @@ Running record of choices made during the build, most recent first. Every entry:
 
 ---
 
+## 2026-07-22 — Adapt to the published NLA package, not only repository docs
+
+**Decision:** Detect installed CLI capabilities from `nla help`, refuse unavailable manual arbitration before confirmation, pass per-command options only where NLA 1.1.1 actually accepts them, and on Windows invoke NLA's Bun client scripts directly without a shell.
+**Why:** Local integration found three documentation/package mismatches: NLA 1.1.1 omits `escrow:arbitrate`, its status command rejects the documented global `--rpc-url` flag, and its Node parent process does not expose child output reliably through captured Windows pipes. Direct Bun execution preserves argument-array injection safety while returning the real UID and exit status.
+**Alternative considered:** Keep wrapping the documented command surface and wait for upstream fixes — rejected because Counsel would report false success or fail after confirmation on the currently published package.
+
+## 2026-07-22 — Reproducible local deployer for NLA 1.1.1
+
+**Decision:** Add `npm run local:deploy` using the exact `alkahest-ts@0.7.2` version pinned by NLA, but supply the bundled five-argument CommitReveal constructor with Arkhai's tested local defaults: a 0.1 ETH bond, one-hour deadline, and local deployer as the slashed-bond recipient.
+**Why:** Both NLA 1.1.1 and current upstream deployment source pass only two constructor arguments to an ABI that requires five, causing local deployment to fail mid-run. The workaround uses Anvil's unlocked accounts and never reads a private key.
+**Alternative considered:** Patch the globally installed NLA package — rejected as non-reproducible and likely to be overwritten on upgrade.
+
+## 2026-07-22 — Local integration checkpoint reached
+
+**Decision:** Treat the local formation and fulfillment path as verified after a real Anvil run proved denied confirmation does not mutate, confirmed create returns an escrow UID, manipulation review blocks hostile text, confirmed fulfillment returns a commit-reveal UID, status is readable, receipts persist, all 15 unit tests pass, and `npm audit` reports zero vulnerabilities.
+**Why:** This moves Counsel beyond mocks and the offline demo while stopping honestly at the installed package's missing arbitration capability and absent LLM provider key.
+**Alternative considered:** Call the flow end-to-end despite no arbitration/collection — rejected; the verified boundary is create through pending arbitration.
+
 ## 2026-07-22 — Fail closed on network verification
 
 **Decision:** Before any state-changing NLA call, run the read-only `nla network` command and require its detected network to exactly match the client-configured `anvil`, `sepolia`, or `base-sepolia` network.

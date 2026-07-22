@@ -1,6 +1,7 @@
 node_modules/
 dist/
 data/receipts.json
+data/anvil-deployment.json
 .env
 *.log
 .claude/
