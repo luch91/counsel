@@ -1,0 +1,4 @@
+interface:
+  display_name: "Counsel"
+  short_description: "Advocate for safer NLA escrow agreements"
+  default_prompt: "Use $counsel to draft and safely manage my side of an NLA escrow deal."
