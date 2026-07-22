@@ -83,7 +83,7 @@ export class NlaClient {
     return this.mutate(
       "escrow-fulfill",
       fulfillEscrowCommand(input),
-      "Submit an on-chain commit–reveal fulfillment and spend gas.",
+      "Submit an on-chain commit-reveal fulfillment and spend gas.",
       input.escrowUid,
     );
   }

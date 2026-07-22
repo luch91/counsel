@@ -1,6 +1,6 @@
 # Counsel
 
-Counsel is a party-side advocate for buyers and sellers using Arkhai Natural Language Agreement (NLA) escrows. It drafts precise demands, checks whether the selected oracle is neutral, reviews fulfillment text for manipulation, and keeps an append-only receipt trail around every escrow action.
+Counsel supports buyers and sellers who use Arkhai Natural Language Agreement (NLA) escrows. It drafts precise demands. It checks the selected oracle for conflicts of interest. It reviews fulfillment text for manipulation. It records each escrow action in an append-only receipt log.
 
 Counsel is not an autonomous wallet. It never receives private-key material, refuses mainnet, and requires explicit human confirmation before every state-changing operation.
 
@@ -11,7 +11,7 @@ Counsel v1 supports the NLA-backed escrow lifecycle:
 1. Draft an unambiguous demand and acceptance checklist.
 2. Check the proposed oracle for self-dealing or unknown ownership.
 3. Create the escrow through the NLA CLI.
-4. Review and submit a commit–reveal fulfillment.
+4. Review and submit a commit-reveal fulfillment.
 5. Arbitrate through NLA when available, or through the confirmation-gated Alkahest SDK bridge.
 6. Collect only after a positive on-chain decision.
 
@@ -32,14 +32,12 @@ The first public Ethereum Sepolia run has proven creation, fulfillment, bond rec
 
 ## Project layout
 
-- `src/counsel/` — pure demand drafting, oracle-neutrality, and fulfillment-review logic.
-- `src/cli-wrapper/` — typed NLA commands, active-network verification, confirmation gates, and safe process execution.
-- `src/sdk-wrapper/` — trusted-oracle arbitration bridge for the missing NLA 1.1.1 CLI command.
-- `src/receipts/` — validated append-only JSON receipts.
-- `src/integration/` — reproducible Anvil deployment and full local smoke flow.
-- `src/demo/` — safe offline demonstration; it does not access a wallet or blockchain.
-- `counsel-v1-spec.md` — product scope and phased implementation record.
-- `DECISIONS.md` — chronological architecture and integration decisions.
+- `src/counsel/`: Demand drafting, oracle-neutrality checks, and fulfillment-review logic. These modules do not cause external effects.
+- `src/cli-wrapper/`: Typed NLA commands, active-network verification, confirmation gates, and safe process execution.
+- `src/sdk-wrapper/`: Trusted-oracle arbitration bridge for the missing NLA 1.1.1 CLI command.
+- `src/receipts/`: Validated append-only JSON receipts.
+- `src/integration/`: Reproducible Anvil deployment and the full local smoke test.
+- `src/demo/`: Safe offline demonstration. It does not access a wallet or blockchain.
 
 ## Requirements
 
@@ -105,7 +103,7 @@ Evidence receipt `7e4529f8-b6a6-49fc-84b1-20fc5e41945a` binds these transactions
 
 ## Known upstream issues
 
-NLA 1.1.1 currently has several package/documentation mismatches encountered in real integration:
+The integration tests found these problems in NLA 1.1.1:
 
 - The documented `escrow:arbitrate` command is absent from the published CLI, although `start-oracle` already uses the Alkahest TypeScript SDK arbitration listener.
 - The bundled local deployer passes two constructor arguments to a five-argument CommitReveal ABI.
@@ -119,4 +117,4 @@ Reproduction details and public transaction evidence are tracked in [upstream is
 
 Development is tracked in [PR #1](https://github.com/luch91/counsel/pull/1). It intentionally remains open and unmerged until the public oracle decision and collection balance delta are independently provable.
 
-GenLayer supervision modes and Alkahest composable-arbiter expansion are v1.1+ work. They do not begin until the public NLA lifecycle is honestly closed.
+GenLayer supervision modes and Alkahest composable-arbiter support are not in v1. Work on these functions will start after the public NLA lifecycle is complete.
