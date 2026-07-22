@@ -10,6 +10,8 @@ const uidSchema = z.string().regex(/^0x[a-fA-F0-9]{64}$/);
 export interface TrustedOracleArbitrationInput {
   fulfillmentUid: `0x${string}`;
   decision: boolean;
+  fromBlock?: bigint;
+  existingDecisionVerifiedAbsent?: boolean;
 }
 
 export interface TrustedOracleArbitrationResult {
@@ -44,6 +46,9 @@ export class TrustedOracleClient {
 
   async arbitrate(input: TrustedOracleArbitrationInput): Promise<TrustedOracleArbitrationResult> {
     const fulfillmentUid = uidSchema.parse(input.fulfillmentUid) as `0x${string}`;
+    if (input.fromBlock !== undefined && input.existingDecisionVerifiedAbsent !== true) {
+      throw new Error("Bounded public arbitration requires a verified absence of an existing decision.");
+    }
     const signer = this.client.address.toLowerCase();
     const command: ConfirmationCommand = {
       executable: "alkahest-sdk",
@@ -68,6 +73,9 @@ export class TrustedOracleClient {
 
     try {
       let matched = false;
+      const listenerOptions = input.fromBlock === undefined
+        ? { mode: "pastUnarbitrated" as const }
+        : { mode: "past" as const, fromBlock: input.fromBlock };
       const result = await this.client.arbiters.general.trustedOracle.arbitrateMany(
         async ({ attestation, demand }: AttestationWithDemand) => {
           if (attestation.uid.toLowerCase() !== fulfillmentUid.toLowerCase()) return null;
@@ -78,7 +86,7 @@ export class TrustedOracleClient {
           matched = true;
           return input.decision;
         },
-        { mode: "pastUnarbitrated" },
+        listenerOptions,
       );
       const decision = result.decisions.find(
         (item) => item.attestation.uid.toLowerCase() === fulfillmentUid.toLowerCase(),

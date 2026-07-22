@@ -72,6 +72,43 @@ describe("TrustedOracleClient", () => {
     expect(store.receipts.at(-1)?.phase).toBe("succeeded");
   });
 
+  it("bounds the public-chain request query when a start block is provided", async () => {
+    const { client, arbitrateMany } = sdk();
+    const oracle = new TrustedOracleClient({
+      client,
+      receiptStore: new MemoryStore(),
+      network: "sepolia",
+      confirmer: async () => true,
+    });
+
+    await oracle.arbitrate({
+      fulfillmentUid,
+      decision: true,
+      fromBlock: 11328361n,
+      existingDecisionVerifiedAbsent: true,
+    });
+
+    expect(arbitrateMany).toHaveBeenCalledWith(expect.any(Function), {
+      mode: "past",
+      fromBlock: 11328361n,
+    });
+  });
+
+  it("rejects bounded arbitration without a verified duplicate-decision check", async () => {
+    const { client, arbitrateMany } = sdk();
+    const oracle = new TrustedOracleClient({
+      client,
+      receiptStore: new MemoryStore(),
+      network: "sepolia",
+      confirmer: async () => true,
+    });
+
+    await expect(
+      oracle.arbitrate({ fulfillmentUid, decision: true, fromBlock: 11328361n }),
+    ).rejects.toThrow(/verified absence/);
+    expect(arbitrateMany).not.toHaveBeenCalled();
+  });
+
   it("rejects a request whose encoded oracle differs from the SDK signer", async () => {
     const store = new MemoryStore();
     const { client } = sdk(otherOracle);

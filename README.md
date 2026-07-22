@@ -15,9 +15,9 @@ Counsel v1 supports the NLA-backed escrow lifecycle:
 5. Arbitrate through NLA when available, or through the confirmation-gated Alkahest SDK bridge.
 6. Collect only after a positive on-chain decision.
 
-The full `create → fulfill → arbitrate → collect` lifecycle is proven on a disposable local Anvil chain, including an asserted recipient token-balance increase.
+The full create, fulfill, arbitrate, and collect lifecycle is proven on a disposable local Anvil chain. The test asserts the recipient token-balance increase.
 
-The first public Ethereum Sepolia run has proven creation, fulfillment, bond reclamation, and the arbitration request. The advertised public demo oracle has not yet emitted `ArbitrationMade`, so collection remains intentionally unattempted. This is a pending external dependency, not a completed public lifecycle.
+The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
 
 ## Safety properties
 
@@ -27,6 +27,7 @@ The first public Ethereum Sepolia run has proven creation, fulfillment, bond rec
 - Mainnet is outside the accepted network schema.
 - Demand and fulfillment text are passed as argument arrays without a shell.
 - The SDK arbitration bridge requires the escrow-encoded oracle to match the actual signer.
+- Public SDK arbitration requires a verified absence of an existing decision. It can then start from the verified request block to meet RPC log-range limits.
 - Fulfillment text is screened for prompt injection and missing evidence before submission.
 - Receipts are append-only and stored under `data/receipts.json`.
 
@@ -61,7 +62,7 @@ Run the complete offline verification:
 npm run check
 ```
 
-This runs type checking, 19 tests, the production build, and the non-mutating demo. Individual commands are also available:
+This runs type checking, 23 tests, the production build, and the non-mutating demo. Individual commands are also available:
 
 ```powershell
 npm run typecheck
@@ -88,7 +89,9 @@ Generated deployment files, logs, and receipts stay under `data/` and are exclud
 
 ## Public Sepolia evidence
 
-The public run used a fresh testnet-only wallet, a disposable ERC20Permit token, one smallest token unit, and the documented public demo oracle `0xc5c132B69f57dAAAb75d9ebA86cab504b272Ccbc`.
+### Public demo oracle checkpoint
+
+The first public run used a fresh testnet-only principal wallet, a disposable ERC20Permit token, one smallest token unit, and the documented public demo oracle `0xc5c132B69f57dAAAb75d9ebA86cab504b272Ccbc`.
 
 - [Disposable token deployment](https://sepolia.etherscan.io/tx/0x9103687ba81125d7bdfedb55600254c854d7d37237b0d481fb8cc40873c8c313)
 - [Escrow creation](https://sepolia.etherscan.io/tx/0x32006a988a888146ef9b247ec877445829d754a6276a9b5ed8b8e76ab973ec29)
@@ -101,6 +104,24 @@ The public run used a fresh testnet-only wallet, a disposable ERC20Permit token,
 
 Evidence receipt `7e4529f8-b6a6-49fc-84b1-20fc5e41945a` binds these transactions and UIDs locally with status `pending-public-oracle`.
 
+### Independent oracle lifecycle
+
+The second run reused only the disposable principal and token. It used a separate testnet-only oracle wallet with nonce zero before arbitration. This proves the public contract lifecycle and SDK bridge. It does not claim independent oracle neutrality.
+
+- Oracle: `0xe7031507a4159D408489CecDb8c3cA678c9E78b1`
+- [Escrow creation](https://sepolia.etherscan.io/tx/0x7ed9d94d4ba558484a015b76c67455dcffa03fabf8515420ee7680159b2e974e)
+- Escrow UID: `0x3ee137a969aabb3c43e8f9e6074203978e442256010c0bfcd007490dd21b1a4b`
+- [Fulfillment commitment](https://sepolia.etherscan.io/tx/0x8e03bce6ee6efccce3e96f2a2c6427218a30614568838e48461049e049a8d1fe)
+- [Fulfillment reveal](https://sepolia.etherscan.io/tx/0x404071f18d3fc2c3ede6a8512d2956e6c2c5ca287f6dc77b0c1616d2500f7211)
+- [Bond reclamation](https://sepolia.etherscan.io/tx/0xf8a9e8089314d98a077369ee100e93e9e28019591ba6175c5b12d3a320afddbc)
+- Fulfillment UID: `0xea91bd89a9ab4fe060da4259f307b9fac3f5d2e7dd5417a7b496d3be78a1dd7e`
+- [Arbitration request](https://sepolia.etherscan.io/tx/0xddbc6fdf5f4587993d7a1b9e11276e547840558c163cc429d8e792dc70b9b8f4)
+- [Positive arbitration](https://sepolia.etherscan.io/tx/0xd0c9e80210f28c5a6912c734b101f0f1eb2e4d079a2b0efb6a2a82d816754169)
+- [Collection](https://sepolia.etherscan.io/tx/0xb0cb3c3a10c3e2f83df5498fb071862bafece16f652d62ea099a978276679062)
+- Recipient balance before collection: `999999999999999999999998`
+- Recipient balance after collection: `999999999999999999999999`
+- Verified balance increase: `1`
+
 ## Known upstream issues
 
 The integration tests found these problems in NLA 1.1.1:
@@ -109,12 +130,13 @@ The integration tests found these problems in NLA 1.1.1:
 - The bundled local deployer passes two constructor arguments to a five-argument CommitReveal ABI.
 - The packaged Ethereum Sepolia manifest contains a Base Sepolia placeholder RPC.
 - `escrow:status` requests EAS logs from block zero, which exceeds common public-RPC range limits.
+- The SDK `pastUnarbitrated` mode bounds the request query but performs a second duplicate-decision query from the earliest block. Counsel uses a verified request block and the one-shot `past` mode for public RPC providers with range limits.
 - The documented public demo oracle has not responded to the confirmed arbitration request above.
 
 Reproduction details and public transaction evidence are tracked in [upstream issue #9](https://github.com/arkhai-io/natural-language-agreements/issues/9).
 
 ## Repository state
 
-Development is tracked in [PR #1](https://github.com/luch91/counsel/pull/1). It intentionally remains open and unmerged until the public oracle decision and collection balance delta are independently provable.
+Development is tracked in [PR #1](https://github.com/luch91/counsel/pull/1). The independent public lifecycle and collection balance delta are proven. The PR remains open for final review.
 
-GenLayer supervision modes and Alkahest composable-arbiter support are not in v1. Work on these functions will start after the public NLA lifecycle is complete.
+GenLayer supervision modes and Alkahest composable-arbiter support are not in v1.

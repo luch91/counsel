@@ -29,7 +29,7 @@ The `nla` CLI (`npm install -g nla`) is the execution layer that Counsel wraps. 
 
 For local-chain verification, install Bun and Foundry/Anvil, start a disposable Anvil node on port 8545, then run `npm run local:deploy` followed by `npm run local:smoke`. Generated deployments, logs, and receipts stay under `data/` and are not committed.
 
-The published NLA 1.1.1 package does not expose `escrow:arbitrate`, although its `start-oracle` command already uses Alkahest's TypeScript SDK. Counsel detects the missing CLI command and provides a confirmation-gated SDK bridge for manual trusted-oracle arbitration. It verifies that the demand's encoded oracle matches the SDK signer and uses the SDK's one-shot listener so the outer demand is safely unwrapped before the contract call.
+The published NLA 1.1.1 package does not expose `escrow:arbitrate`, although its `start-oracle` command already uses Alkahest's TypeScript SDK. Counsel detects the missing CLI command and provides a confirmation-gated SDK bridge for manual trusted-oracle arbitration. It verifies that the demand's encoded oracle matches the SDK signer. For public RPC providers, the caller must verify that no decision exists and supply the verified request block. Counsel then uses the SDK's bounded one-shot `past` mode so the outer demand is safely unwrapped before the contract call.
 
 ## Modules
 
