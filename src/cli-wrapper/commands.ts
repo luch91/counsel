@@ -135,7 +135,11 @@ export function assertSafeNetwork(network: string): SafeNetwork {
 }
 
 export function detectNetwork(output: string): SafeNetwork | undefined {
-  const normalized = output.toLowerCase();
+  const normalized = output.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, "").toLowerCase();
+  const current = normalized.match(
+    /current\s+(?:environment|network)\s*:\s*(base-sepolia|sepolia|anvil)\b/,
+  )?.[1];
+  if (current) return safeNetworkSchema.parse(current);
   return SAFE_NETWORKS.find((network) =>
     new RegExp(`(^|[^a-z-])${network.replace("-", "\\-")}([^a-z-]|$)`).test(normalized),
   );

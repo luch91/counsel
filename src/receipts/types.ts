@@ -9,6 +9,7 @@ export const receiptActionSchema = z.enum([
   "escrow-fulfill",
   "escrow-arbitrate",
   "escrow-collect",
+  "chain-verification",
 ]);
 
 export const receiptPhaseSchema = z.enum([

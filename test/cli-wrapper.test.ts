@@ -52,6 +52,12 @@ describe("NLA commands", () => {
     expect(detectNetwork("Current network: base-sepolia")).toBe("base-sepolia");
   });
 
+  it("prioritizes the current environment over the available environment list", () => {
+    expect(
+      detectNetwork("Current environment:\u001b[0m \u001b[32msepolia\u001b[0m\nAvailable environments:\n  anvil\n  sepolia\n  base-sepolia"),
+    ).toBe("sepolia");
+  });
+
   it("detects arbitration support from the installed CLI help surface", () => {
     expect(detectCapabilities("escrow:create  Create\nescrow:arbitrate  Arbitrate").arbitrate).toBe(true);
     expect(detectCapabilities("escrow:create  Create\nescrow:collect  Collect").arbitrate).toBe(false);

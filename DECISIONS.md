@@ -4,6 +4,18 @@ Running record of choices made during the build, most recent first. Every entry:
 
 ---
 
+## 2026-07-22 — Public Sepolia stops honestly at the advertised oracle
+
+**Decision:** Preserve the first public run as create-and-fulfill verified but pending arbitration; do not collect, merge PR #1, or substitute Counsel's signer for the advertised neutral oracle.
+**Why:** A fresh Sepolia-only wallet deployed disposable CST, created escrow `0x759c6343435006b68f545da6339dbb5e46e58a0281c4282ce4a58d6255a523a2`, and submitted fulfillment `0xb6243399b031c826decf00d61caa4d1e1b7ce985fe170a0d7c41a1d0e7e9e9d3`. The arbitration request is confirmed at transaction `0x8f46a9a523f0548b060675839d1774681e93c564784eaf6e21215aae1f304e58`, addressed to the documented public oracle, but no `ArbitrationMade` event appeared after repeated polling. The oracle's visible outbound activity also appears stale. Collection without its positive decision would fail and claiming a full lifecycle would be false.
+**Alternative considered:** Arbitrate with the fresh deal signer — rejected because contract authorization is keyed to the oracle encoded at formation, and replacing neutrality after formation is both impossible for this escrow and contrary to the test's purpose.
+
+## 2026-07-22 — Parse the active NLA environment, not its menu
+
+**Decision:** Strip ANSI terminal codes and prioritize `Current environment:` / `Current network:` when detecting NLA's active chain.
+**Why:** On the first public attempt, NLA correctly printed Sepolia but also listed Anvil first under available environments. Counsel matched that menu item and refused the transaction. The refusal was safe, and the real colored output is now a regression test.
+**Alternative considered:** Remove preflight network verification for Sepolia — rejected because the first public run is precisely where fail-closed chain verification matters most.
+
 ## 2026-07-22 — Bridge missing CLI arbitration through the pinned Alkahest SDK
 
 **Decision:** When NLA 1.1.1 lacks `escrow:arbitrate`, use `alkahest-ts@0.7.2`'s one-shot `trustedOracle.arbitrateMany(..., { mode: "pastUnarbitrated" })` behind Counsel's existing confirmation and receipt boundary. Require the oracle encoded in the trusted-oracle demand to equal the actual SDK signer before returning a decision.

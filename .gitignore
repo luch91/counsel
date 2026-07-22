@@ -2,6 +2,7 @@ node_modules/
 dist/
 data/receipts.json
 data/anvil-deployment.json
+data/sepolia-deployment.json
 .env
 *.log
 .claude/
