@@ -1,9 +1,15 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import type { NlaCommand, SafeNetwork } from "./commands.js";
+import type { SafeNetwork } from "./commands.js";
+
+export interface ConfirmationCommand {
+  executable: "nla" | "alkahest-sdk";
+  args: string[];
+  display: string;
+}
 
 export interface ConfirmationRequest {
-  command: NlaCommand;
+  command: ConfirmationCommand;
   network: SafeNetwork;
   consequence: string;
 }

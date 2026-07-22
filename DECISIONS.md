@@ -4,6 +4,12 @@ Running record of choices made during the build, most recent first. Every entry:
 
 ---
 
+## 2026-07-22 — Bridge missing CLI arbitration through the pinned Alkahest SDK
+
+**Decision:** When NLA 1.1.1 lacks `escrow:arbitrate`, use `alkahest-ts@0.7.2`'s one-shot `trustedOracle.arbitrateMany(..., { mode: "pastUnarbitrated" })` behind Counsel's existing confirmation and receipt boundary. Require the oracle encoded in the trusted-oracle demand to equal the actual SDK signer before returning a decision.
+**Why:** NLA's own `start-oracle` uses this SDK listener, and the deployed contract ABI exposes `arbitrate(bytes32,bytes,bool)`. The listener correctly unwraps the outer `(oracle, data)` demand to the inner `data` required by the contract. A fresh Anvil run proved the full create → fulfill → arbitrate → collect loop on one chain, including a successful collection and a one-unit recipient token increase. The upstream packaging/docs defects are tracked at https://github.com/arkhai-io/natural-language-agreements/issues/9.
+**Alternative considered:** Call the raw ABI directly or wait for a future CLI release — the raw call is viable but easier to misuse with the outer demand bytes, while waiting would leave an already-supported SDK path unused.
+
 ## 2026-07-22 — Adapt to the published NLA package, not only repository docs
 
 **Decision:** Detect installed CLI capabilities from `nla help`, refuse unavailable manual arbitration before confirmation, pass per-command options only where NLA 1.1.1 actually accepts them, and on Windows invoke NLA's Bun client scripts directly without a shell.

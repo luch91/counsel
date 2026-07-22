@@ -1,17 +1,20 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { createWalletClient, http, type Address } from "viem";
+import { makeClient, type ChainAddresses } from "alkahest-ts";
+import { createPublicClient, createWalletClient, http, parseAbi, publicActions, type Address } from "viem";
 import { foundry } from "viem/chains";
 import { NlaClient } from "../cli-wrapper/index.js";
 import { draftDemand, reviewFulfillment } from "../counsel/index.js";
 import { JsonReceiptStore } from "../receipts/index.js";
+import { TrustedOracleClient } from "../sdk-wrapper/index.js";
 
 const rpcUrl = process.env.NLA_LOCAL_RPC_URL ?? "http://127.0.0.1:8545";
 const deploymentPath = resolve(process.env.NLA_DEPLOYMENT_PATH ?? "data/anvil-deployment.json");
 const deployment = JSON.parse(await readFile(deploymentPath, "utf8")) as {
-  addresses: { mockERC20A: Address };
+  addresses: ChainAddresses & { mockERC20A: Address };
 };
 const chain = createWalletClient({ chain: foundry, transport: http(rpcUrl) });
+const publicClient = createPublicClient({ chain: foundry, transport: http(rpcUrl) });
 const accounts = await chain.getAddresses();
 if (accounts.length < 2) throw new Error("Local smoke test requires two Anvil accounts.");
 
@@ -85,5 +88,53 @@ console.log(`Fulfillment created: ${fulfillmentUid}`);
 
 const capabilities = await approved.capabilities();
 console.log(`Installed NLA manual arbitration support: ${capabilities.arbitrate}`);
+const oracleWallet = createWalletClient({
+  account: accounts[1] as Address,
+  chain: foundry,
+  transport: http(rpcUrl),
+}).extend(publicActions);
+const oracle = new TrustedOracleClient({
+  client: makeClient(oracleWallet, deployment.addresses),
+  receiptStore: store,
+  network: "anvil",
+  confirmer: async ({ command }) => {
+    console.log(`CONFIRMED: ${command.display}`);
+    return true;
+  },
+});
+const arbitration = await oracle.arbitrate({
+  fulfillmentUid: fulfillmentUid as `0x${string}`,
+  decision: true,
+});
+if (!arbitration.executed || !arbitration.transactionHash) {
+  throw new Error("Trusted-oracle arbitration did not execute.");
+}
+console.log(`Arbitration recorded: ${arbitration.transactionHash}`);
+
+const erc20Abi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
+const recipient = accounts[0] as Address;
+const balanceBefore = await publicClient.readContract({
+  address: deployment.addresses.mockERC20A,
+  abi: erc20Abi,
+  functionName: "balanceOf",
+  args: [recipient],
+});
+const collection = await approved.collect({
+  escrowUid: uid,
+  fulfillmentUid,
+  deployment: deploymentPath,
+  rpcUrl,
+});
+if (!collection.executed) throw new Error("Collection did not execute.");
+const balanceAfter = await publicClient.readContract({
+  address: deployment.addresses.mockERC20A,
+  abi: erc20Abi,
+  functionName: "balanceOf",
+  args: [recipient],
+});
+if (balanceAfter <= balanceBefore) {
+  throw new Error(`Collection did not increase recipient token balance (${balanceBefore} -> ${balanceAfter}).`);
+}
+console.log(`Escrow collected; recipient token balance increased by ${balanceAfter - balanceBefore}.`);
 await approved.status(uid, { deployment: deploymentPath });
 console.log(`Receipts recorded: ${(await store.list()).length}`);

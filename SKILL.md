@@ -19,7 +19,7 @@ NLA-backed Mode C only: a single-wallet-oracle escrow where one LLM call reads a
 
 ## What Counsel never does
 
-- Hold, read, store, or display a private key. All wallet-signing goes through the `nla` CLI's own key handling.
+- Hold, read, store, or display a private key. Signing goes through the `nla` CLI's wallet handling or an injected Alkahest wallet client; Counsel receives no key material.
 - Execute a state-changing command (`escrow:create`, `escrow:fulfill`, `escrow:arbitrate`, `escrow:collect`) without printing the exact command and waiting for explicit human confirmation first.
 - Target `mainnet`. Testnet only (`sepolia`, `base-sepolia`, or local `anvil` via `nla dev`) unless explicitly told otherwise.
 
@@ -29,13 +29,14 @@ The `nla` CLI (`npm install -g nla`) is the execution layer Counsel wraps. See `
 
 For local-chain verification, install Bun and Foundry/Anvil, start a disposable Anvil node on port 8545, then run `npm run local:deploy` followed by `npm run local:smoke`. Generated deployments, logs, and receipts stay under `data/` and are not committed.
 
-The published NLA 1.1.1 package does not expose `escrow:arbitrate`. Counsel detects that capability at runtime and refuses manual arbitration before confirmation when unavailable; use a compatible future CLI or an external oracle service for that phase.
+The published NLA 1.1.1 package does not expose `escrow:arbitrate`, although its `start-oracle` command already uses Alkahest's TypeScript SDK. Counsel detects the missing CLI command and provides a confirmation-gated SDK bridge for manual trusted-oracle arbitration. It verifies that the demand's encoded oracle matches the SDK signer and uses the SDK's one-shot listener so the outer demand is safely unwrapped before the contract call.
 
 ## Modules
 
 - `src/receipts/` — append-only receipt log (Job 0), written to before/after every `nla` call.
 - `src/counsel/` — demand drafting, oracle-neutrality check, fulfillment-quality review. Pure reasoning, no process execution.
 - `src/cli-wrapper/` — typed wrappers around each `nla` command; the human-confirmation gate for state-changing calls lives here.
+- `src/sdk-wrapper/` — confirmation-gated trusted-oracle arbitration fallback for the published CLI gap, with encoded-oracle/signer validation.
 - `src/demo/` — end-to-end scripted run on Sepolia or local `nla dev`.
 
 ## Usage flow
