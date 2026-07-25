@@ -45,6 +45,7 @@ Counsel v1.1 development has started. The merged supervision domain provides can
 - `src/demo/`: Safe offline demonstration. It does not access a wallet or blockchain.
 - `contracts/`: GenLayer Intelligent Contract for supervised arbitration.
 - `tests/direct/`: GenLayer direct-mode contract tests.
+- `tests/integration/`: Opt-in local GenLayer deployment and finalized-state proof.
 
 ## Requirements
 
@@ -79,6 +80,14 @@ npm test
 npm run test:genlayer
 npm run build
 npm run demo
+```
+
+Run the live local GenLayer proof when GLSim or GenLayer Studio is running at `http://127.0.0.1:4000/api`:
+
+```powershell
+$env:COUNSEL_GENLAYER_INTEGRATION = "1"
+.venv\Scripts\python.exe -m pytest tests/integration -q -s --leader-only
+Remove-Item Env:COUNSEL_GENLAYER_INTEGRATION
 ```
 
 ## Local lifecycle proof
@@ -144,6 +153,7 @@ The integration tests found these problems in NLA 1.1.1:
 - The documented public demo oracle has not responded to the confirmed arbitration request above.
 - `genlayer-test` 0.29.2 expects a universal artifact from the latest GenVM release, but current GenVM releases do not publish that asset. Direct tests pin the newest compatible universal release, GenVM `v0.2.16`.
 - `genlayer-test` 0.29.2 cannot delete its open stdin temporary file on Windows. The direct-test fixture defers deletion until the test session restores stdin.
+- The pinned GenLayer runtime can also hit a Windows temporary-file race in GLSim during Studio-mode contract deployment. Run the opt-in integration proof on Linux, in Docker Studio, or after the upstream runtime fix.
 
 Reproduction details and public transaction evidence are tracked in [upstream issue #9](https://github.com/arkhai-io/natural-language-agreements/issues/9).
 
