@@ -9,6 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "demo": "tsx src/demo/nla-demo.ts",
+    "local:deploy": "tsx src/integration/local-deploy.ts",
+    "local:smoke": "tsx src/integration/local-smoke.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build && npm run demo"
@@ -18,8 +20,10 @@
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
+    "alkahest-ts": "^0.7.2",
     "tsx": "^4.16.2",
     "typescript": "^5.5.4",
-    "vitest": "^2.0.5"
+    "viem": "^2.55.5",
+    "vitest": "^4.1.10"
   }
 }

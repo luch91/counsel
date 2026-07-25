@@ -43,7 +43,7 @@ const prepared = createEscrowCommand({
   arbitrationModel: "gpt-4o-mini",
 });
 
-console.log("COUNSEL V1 — SAFE OFFLINE DEMO\n");
+console.log("COUNSEL V1 - SAFE OFFLINE DEMO\n");
 console.log("Drafted demand:\n", draft.demand, "\n");
 console.log("Oracle check:", oracle, "\n");
 console.log("Suspicious fulfillment review:", suspiciousFulfillment, "\n");

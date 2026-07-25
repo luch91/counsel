@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const receiptActionSchema = z.enum([
+  "help",
   "network",
   "wallet-show",
   "escrow-create",
@@ -8,6 +9,7 @@ export const receiptActionSchema = z.enum([
   "escrow-fulfill",
   "escrow-arbitrate",
   "escrow-collect",
+  "chain-verification",
 ]);
 
 export const receiptPhaseSchema = z.enum([
@@ -25,7 +27,7 @@ export const receiptSchema = z.object({
   phase: receiptPhaseSchema,
   escrowUid: z.string().optional(),
   command: z.object({
-    executable: z.literal("nla"),
+    executable: z.enum(["nla", "alkahest-sdk"]),
     args: z.array(z.string()),
     display: z.string().min(1),
   }),

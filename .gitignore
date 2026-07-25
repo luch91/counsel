@@ -1,7 +1,9 @@
 node_modules/
 dist/
-data/receipts.json
+data/
 .env
 *.log
 .claude/
 .agents/
+DECISIONS.md
+counsel-v1-spec.md
