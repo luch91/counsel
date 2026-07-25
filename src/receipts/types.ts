@@ -10,6 +10,10 @@ export const receiptActionSchema = z.enum([
   "escrow-arbitrate",
   "escrow-collect",
   "chain-verification",
+  "supervision-submit",
+  "supervision-status",
+  "supervision-finalized",
+  "supervision-rejected",
 ]);
 
 export const receiptPhaseSchema = z.enum([
@@ -27,10 +31,12 @@ export const receiptSchema = z.object({
   phase: receiptPhaseSchema,
   escrowUid: z.string().optional(),
   command: z.object({
-    executable: z.enum(["nla", "alkahest-sdk"]),
+    executable: z.enum(["nla", "alkahest-sdk", "genlayer"]),
     args: z.array(z.string()),
     display: z.string().min(1),
   }),
+  inputHash: z.string().regex(/^0x[a-fA-F0-9]{64}$/).optional(),
+  genlayerTransactionId: z.string().min(1).optional(),
   result: z
     .object({
       exitCode: z.number().int(),
