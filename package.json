@@ -12,8 +12,9 @@
     "local:deploy": "tsx src/integration/local-deploy.ts",
     "local:smoke": "tsx src/integration/local-smoke.ts",
     "test": "vitest run",
+    "test:genlayer": "node scripts/run-genlayer-tests.mjs",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && npm run build && npm run demo"
+    "check": "npm run typecheck && npm test && npm run test:genlayer && npm run build && npm run demo"
   },
   "dependencies": {
     "zod": "^3.23.8"

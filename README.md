@@ -19,6 +19,8 @@ The full create, fulfill, arbitrate, and collect lifecycle is proven on a dispos
 
 The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
 
+Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. No GenLayer deployment or network adapter is complete yet.
+
 ## Safety properties
 
 - State-changing commands are rendered for review and require explicit confirmation.
@@ -36,13 +38,17 @@ The same lifecycle is also proven on public Ethereum Sepolia with a separate tes
 - `src/counsel/`: Demand drafting, oracle-neutrality checks, and fulfillment-review logic. These modules do not cause external effects.
 - `src/cli-wrapper/`: Typed NLA commands, active-network verification, confirmation gates, and safe process execution.
 - `src/sdk-wrapper/`: Trusted-oracle arbitration bridge for the missing NLA 1.1.1 CLI command.
+- `src/supervision/`: GenLayer decision schemas, canonical input hashing, finality checks, and mode rules.
 - `src/receipts/`: Validated append-only JSON receipts.
 - `src/integration/`: Reproducible Anvil deployment and the full local smoke test.
 - `src/demo/`: Safe offline demonstration. It does not access a wallet or blockchain.
+- `contracts/`: GenLayer Intelligent Contract for supervised arbitration.
+- `tests/direct/`: GenLayer direct-mode contract tests.
 
 ## Requirements
 
 - Node.js 20 or newer
+- Python 3.12
 - Bun
 - Foundry/Anvil for local-chain verification
 - NLA CLI 1.1.1 or a compatible later release
@@ -52,6 +58,8 @@ Install project and CLI dependencies:
 ```powershell
 npm install
 npm install -g nla bun
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-genlayer.txt
 ```
 
 ## Development
@@ -62,11 +70,12 @@ Run the complete offline verification:
 npm run check
 ```
 
-This runs type checking, 23 tests, the production build, and the non-mutating demo. Individual commands are also available:
+This runs type checking, 37 TypeScript tests, 9 GenLayer direct-mode tests, the production build, and the non-mutating demo. Individual commands are also available:
 
 ```powershell
 npm run typecheck
 npm test
+npm run test:genlayer
 npm run build
 npm run demo
 ```
@@ -132,11 +141,13 @@ The integration tests found these problems in NLA 1.1.1:
 - `escrow:status` requests EAS logs from block zero, which exceeds common public-RPC range limits.
 - The SDK `pastUnarbitrated` mode bounds the request query but performs a second duplicate-decision query from the earliest block. Counsel uses a verified request block and the one-shot `past` mode for public RPC providers with range limits.
 - The documented public demo oracle has not responded to the confirmed arbitration request above.
+- `genlayer-test` 0.29.2 expects a universal artifact from the latest GenVM release, but current GenVM releases do not publish that asset. Direct tests pin the newest compatible universal release, GenVM `v0.2.16`.
+- `genlayer-test` 0.29.2 cannot delete its open stdin temporary file on Windows. The direct-test fixture defers deletion until the test session restores stdin.
 
 Reproduction details and public transaction evidence are tracked in [upstream issue #9](https://github.com/arkhai-io/natural-language-agreements/issues/9).
 
 ## Repository state
 
-Development is tracked in [PR #1](https://github.com/luch91/counsel/pull/1). The independent public lifecycle and collection balance delta are proven. The PR remains open for final review.
+Counsel v1.0.0 is released. [PR #1](https://github.com/luch91/counsel/pull/1) and [PR #2](https://github.com/luch91/counsel/pull/2) are merged. The independent public lifecycle and collection balance delta are proven.
 
-GenLayer supervision modes and Alkahest composable-arbiter support are not in v1.
+GenLayer supervision and Alkahest composable-arbiter support are not part of v1. GenLayer supervision is in active v1.1 development. Alkahest composable-arbiter support is not yet scheduled.
