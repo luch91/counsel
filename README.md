@@ -19,7 +19,7 @@ The full create, fulfill, arbitrate, and collect lifecycle is proven on a dispos
 
 The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
 
-Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. No GenLayer deployment or network adapter is complete yet.
+Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. No GenLayer deployment has been made.
 
 ## Safety properties
 
@@ -39,6 +39,7 @@ Counsel v1.1 development has started. The merged supervision domain provides can
 - `src/cli-wrapper/`: Typed NLA commands, active-network verification, confirmation gates, and safe process execution.
 - `src/sdk-wrapper/`: Trusted-oracle arbitration bridge for the missing NLA 1.1.1 CLI command.
 - `src/supervision/`: GenLayer decision schemas, canonical input hashing, finality checks, and mode rules.
+- `src/genlayer/`: Confirmation-gated GenLayer evaluation submission and finalized-decision reader.
 - `src/receipts/`: Validated append-only JSON receipts.
 - `src/integration/`: Reproducible Anvil deployment and the full local smoke test.
 - `src/demo/`: Safe offline demonstration. It does not access a wallet or blockchain.
@@ -70,7 +71,7 @@ Run the complete offline verification:
 npm run check
 ```
 
-This runs type checking, 37 TypeScript tests, 9 GenLayer direct-mode tests, the production build, and the non-mutating demo. Individual commands are also available:
+This runs type checking, 41 TypeScript tests, 9 GenLayer direct-mode tests, the production build, and the non-mutating demo. Individual commands are also available:
 
 ```powershell
 npm run typecheck
@@ -148,6 +149,6 @@ Reproduction details and public transaction evidence are tracked in [upstream is
 
 ## Repository state
 
-Counsel v1.0.0 is released. [PR #1](https://github.com/luch91/counsel/pull/1) and [PR #2](https://github.com/luch91/counsel/pull/2) are merged. The independent public lifecycle and collection balance delta are proven.
+Counsel v1.0.0 is released. [PR #1](https://github.com/luch91/counsel/pull/1), [PR #2](https://github.com/luch91/counsel/pull/2), [PR #3](https://github.com/luch91/counsel/pull/3), and [PR #4](https://github.com/luch91/counsel/pull/4) are merged. The independent public lifecycle and collection balance delta are proven.
 
-GenLayer supervision and Alkahest composable-arbiter support are not part of v1. GenLayer supervision is in active v1.1 development. Alkahest composable-arbiter support is not yet scheduled.
+GenLayer supervision is in active v1.1 development. The contract, direct tests, and TypeScript client are complete. GenLayer deployment and public-network proof remain outstanding. Alkahest composable-arbiter support is not yet scheduled.
