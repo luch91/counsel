@@ -13,7 +13,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository
@@ -27,6 +27,22 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-genlayer.txt
+
+      - name: Install GenLayer test dependencies
+        run: python -m pip install -r requirements-genlayer.txt
+
+      - name: Cache GenVM direct-test runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/gltest-direct
+          key: ${{ runner.os }}-genvm-v0.2.16
 
       - name: Run project checks
         run: npm run check
