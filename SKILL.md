@@ -1,21 +1,37 @@
 ---
 name: counsel
-description: Supports one buyer or seller in an Arkhai NLA escrow. Drafts precise demands, checks oracle neutrality, records receipts, and reviews fulfillment text for manipulation. Never holds keys. Each state-changing action requires human confirmation.
+description: Supports one buyer or seller in an Arkhai NLA escrow. Drafts demands, checks oracle neutrality, reviews fulfillment text, coordinates confirmation-gated lifecycle actions, and records receipts. Never holds keys.
 ---
 
 # Counsel
 
-Counsel supports one party in a natural-language-agreement (NLA) escrow. The party can be the buyer or the seller.
+Counsel is an orchestrator and safety layer for one buyer or seller in an Arkhai Natural Language Agreement escrow.
 
-## Scope (v1)
+## Scope
 
-V1 supports NLA Mode C only. One wallet is the oracle. One model call compares the demand with the fulfillment and returns true or false. V1 does not support Alkahest composable arbiters or GenLayer delegation supervision.
+The `Counsel` class in `src/agent/` coordinates demand drafting, oracle checks, fulfillment review, escrow actions, arbitration, collection, and receipt logging. It calls the existing typed clients. It does not replace them.
 
-## Primary functions
+Buyer flow:
 
-1. **Draft the demand.** NLA does not provide an arbiter stack. The demand must be specific and testable.
-2. **Check oracle neutrality.** The oracle is a wallet address and can belong to the counterparty. Counsel flags self-dealing. It recommends a known-neutral oracle, such as the public Sepolia demo oracle, unless the principal explicitly overrides this recommendation.
-3. **Record receipts and review fulfillments.** Counsel records each escrow action in a structured receipt. It checks fulfillment text for required evidence and attempts to manipulate the model.
+1. Draft a demand from the principal goal.
+2. Check the oracle.
+3. Prepare escrow creation.
+4. Review the seller fulfillment.
+5. Prepare arbitration or GenLayer supervision.
+6. Prepare collection after a positive decision.
+
+Seller flow:
+
+1. Review the buyer demand.
+2. Check the oracle choice.
+3. Prepare fulfillment.
+4. Review arbitration results before collection.
+
+## GenLayer supervision
+
+`contracts/counsel_supervisor.py` and `src/genlayer/` provide a GenLayer supervisor backend. `src/agent/genlayer-bridge.ts` maps finalized `approve` and `reject` decisions to boolean arbitration decisions. An `undetermined` result stops the flow and requires human review.
+
+Hosted Studionet deployment and finalized evaluation proof are complete. Testnet Asimov and Testnet Bradbury remain out of scope. Public testnet proof is not complete.
 
 ## What Counsel never does
 
@@ -23,24 +39,12 @@ V1 supports NLA Mode C only. One wallet is the oracle. One model call compares t
 - Execute a state-changing command (`escrow:create`, `escrow:fulfill`, `escrow:arbitrate`, `escrow:collect`) without printing the exact command and waiting for explicit human confirmation first.
 - Target `mainnet`. Testnet only (`sepolia`, `base-sepolia`, or local `anvil` via `nla dev`) unless explicitly told otherwise.
 
-## Prerequisites
+## Safety
 
-The `nla` CLI (`npm install -g nla`) is the execution layer that Counsel wraps. Counsel uses only the commands that its typed wrappers define.
+Counsel refuses unsafe networks, shell interpolation, private-key arguments, unverified oracle choices, manipulative fulfillment text, and non-finalized approval-gated GenLayer decisions. Every state-changing client call uses its existing confirmation gate. Receipts are append-only.
 
-For local-chain verification, install Bun and Foundry/Anvil, start a disposable Anvil node on port 8545, then run `npm run local:deploy` followed by `npm run local:smoke`. Generated deployments, logs, and receipts stay under `data/` and are not committed.
+## Verification
 
-The published NLA 1.1.1 package does not expose `escrow:arbitrate`, although its `start-oracle` command already uses Alkahest's TypeScript SDK. Counsel detects the missing CLI command and provides a confirmation-gated SDK bridge for manual trusted-oracle arbitration. It verifies that the demand's encoded oracle matches the SDK signer. For public RPC providers, the caller must verify that no decision exists and supply the verified request block. Counsel then uses the SDK's bounded one-shot `past` mode so the outer demand is safely unwrapped before the contract call.
+Run `npm run check` for typecheck, TypeScript tests, direct GenLayer tests, build, and the offline demo. Run the opt-in integration test only against a local GLSim or Studio endpoint configured as `studionet`.
 
-## Modules
-
-- `src/receipts/`: Append-only receipt log. Counsel writes a receipt before and after each `nla` call.
-- `src/counsel/`: Demand drafting, oracle-neutrality checks, and fulfillment review. These modules do not execute processes.
-- `src/cli-wrapper/`: Typed wrappers for NLA commands. This module contains the human-confirmation gate.
-- `src/sdk-wrapper/`: Confirmation-gated trusted-oracle arbitration fallback. It verifies the encoded oracle against the signer.
-- `src/demo/`: Scripted demonstration for Sepolia or local `nla dev`.
-
-## Usage flow
-
-1. Principal engages Counsel and states their goal in plain English.
-2. Counsel drafts a demand, checks/recommends an oracle, and prepares (not executes) an `escrow:create` command for review.
-3. The principal confirms the command. Counsel records a receipt. Counsel requires a new confirmation before each state-changing step. Counsel reviews fulfillment text before arbitration.
+Alkahest composable-arbiter support is not part of this scope.

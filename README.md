@@ -19,7 +19,7 @@ The full create, fulfill, arbitrate, and collect lifecycle is proven on a dispos
 
 The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
 
-Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. No GenLayer deployment has been made.
+Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet deployment and finalized evaluation proof are complete. Public testnet deployment remains out of scope.
 
 ## Safety properties
 
@@ -141,6 +141,18 @@ The second run reused only the disposable principal and token. It used a separat
 - Recipient balance after collection: `999999999999999999999999`
 - Verified balance increase: `1`
 
+
+## Hosted Studionet proof
+
+The GenLayer supervisor was deployed and evaluated on hosted Studionet only.
+
+- Contract: `0x44Bc848535305569F64b19DbF9405c8f8A3C3D89`
+- Evaluation transaction: `0x8f91a9efceac08c1d77c12b90b4bd54dfa7d1ffd661e2efed28d5107d3f593a5`
+- Evidence: [GenLayer networks documentation](https://docs.genlayer.com/developers/networks)
+- Final verdict: `approve`
+- Reason: fetched evidence was official GenLayer documentation about GenLayer networks
+
+A separate negative test with no evidence returned `undetermined`, as required. The direct GenLayer bridge maps `approve` to `true` and `reject` to `false`. It stops on `undetermined` and does not submit arbitration.
 ## Known upstream issues
 
 The integration tests found these problems in NLA 1.1.1:
