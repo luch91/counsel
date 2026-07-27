@@ -46,3 +46,44 @@ jobs:
 
       - name: Run project checks
         run: npm run check
+
+  genlayer-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-genlayer-sim.txt
+
+      - name: Install GenLayer simulator dependencies
+        run: python -m pip install -r requirements-genlayer-sim.txt
+
+      - name: Cache GenVM direct-test runtime
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/gltest-direct
+          key: ${{ runner.os }}-genvm-v0.2.16
+
+      - name: Start local GLSim
+        run: |
+          glsim --host 127.0.0.1 --port 4000 --validators 1 --no-browser > glsim.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --output /dev/null http://127.0.0.1:4000/api; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat glsim.log
+          exit 1
+
+      - name: Run local GenLayer integration proof
+        env:
+          COUNSEL_GENLAYER_INTEGRATION: "1"
+        run: python -m pytest tests/integration -q -s --leader-only
