@@ -82,6 +82,13 @@ npm run build
 npm run demo
 ```
 
+Run the hosted Studionet approval proof as an explicit opt-in. Configure `studionet` in `gltest.config.yaml`, provide a test-only key in `.env`, and never use a public testnet for this test:
+
+```powershell
+$env:COUNSEL_GENLAYER_HOSTED = "1"
+.venv\Scripts\python.exe -m pytest tests/integration/test_hosted_studionet.py -q -s --network studionet
+Remove-Item Env:COUNSEL_GENLAYER_HOSTED
+```
 Run the live local GenLayer proof when GLSim or GenLayer Studio is running at `http://127.0.0.1:4000/api`:
 
 ```powershell
@@ -173,4 +180,4 @@ Reproduction details and public transaction evidence are tracked in [upstream is
 
 Counsel v1.0.0 is released. [PR #1](https://github.com/luch91/counsel/pull/1), [PR #2](https://github.com/luch91/counsel/pull/2), [PR #3](https://github.com/luch91/counsel/pull/3), and [PR #4](https://github.com/luch91/counsel/pull/4) are merged. The independent public lifecycle and collection balance delta are proven.
 
-GenLayer supervision is in active v1.1 development. The contract, direct tests, and TypeScript client are complete. GenLayer deployment and public-network proof remain outstanding. Alkahest composable-arbiter support is not yet scheduled.
+GenLayer supervision is in v1.1. The contract, direct tests, TypeScript client, hosted Studionet deployment, and finalized approve proof are complete. Public-network proof remains outstanding. Alkahest composable-arbiter support is not yet scheduled.

@@ -14,6 +14,7 @@ export const receiptActionSchema = z.enum([
   "supervision-status",
   "supervision-finalized",
   "supervision-rejected",
+  "counsel-decision",
 ]);
 
 export const receiptPhaseSchema = z.enum([
