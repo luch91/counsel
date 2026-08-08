@@ -48,3 +48,7 @@ Counsel refuses unsafe networks, shell interpolation, private-key arguments, unv
 Run `npm run check` for typecheck, TypeScript tests, direct GenLayer tests, build, and the offline demo. Run the opt-in integration test only against a local GLSim or Studio endpoint configured as `studionet`.
 
 Alkahest composable-arbiter command wrapping is implemented in src/alkahest-wrapper and AlkahestCounsel. It targets `alkahest-cli` v0.1.0 and its `alkahest` executable on Anvil only. The local Anvil proof is complete for stacked demand encoding, escrow creation, string fulfillment, full-wrapper trusted-oracle arbitration, collection with a positive balance delta, and expired escrow reclaim. The disposable signer was kept outside Counsel code. Public Alkahest deployment is not enabled.
+
+## Internet Court adapter
+
+Internet Court is a coordination skill. It does not provide a native court RPC or SDK. Counsel provides a protocol-neutral injected transport in `src/internet-court/`. It validates the official review envelope, requires confirmation before submission, stores receipts, and maps `continue`, `warn`, `constrain`, `revoke`, and `escalate` to safe Counsel dispositions. Pending or malformed decisions stop the flow. A concrete external transport, relayer, and EVM revocation controller require a separately verified deployment. See issue #12 and the official Internet Court connector references.
