@@ -1,0 +1,23 @@
+import { readFile } from "node:fs/promises";
+import { createPublicClient, http, parseAbi, type Address } from "viem";
+import { foundry } from "viem/chains";
+import { NlaClient } from "../cli-wrapper/index.js";
+import { JsonReceiptStore } from "../receipts/index.js";
+import { interactiveConfirmer } from "../cli-wrapper/confirm.js";
+
+const escrowUid = "0x5bad1a805b598ec784d2774daf4567b6b43790912c5b916fcc6de807376929d5" as `0x${string}`;
+const fulfillmentUid = "0x8d8c9873bac4a444a1e952ab22df9154fbc2f22394d51965e44f86eda75f4ad6" as `0x${string}`;
+const rpcUrl = "http://127.0.0.1:18545";
+const deploymentPath = "data/anvil-deployment.json";
+const deployment = JSON.parse(await readFile(deploymentPath, "utf8")) as { addresses: { mockERC20A: Address } };
+const publicClient = createPublicClient({ chain: foundry, transport: http(rpcUrl) });
+const recipient = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" as Address;
+const erc20Abi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
+const before = await publicClient.readContract({ address: deployment.addresses.mockERC20A, abi: erc20Abi, functionName: "balanceOf", args: [recipient] });
+const receipts = new JsonReceiptStore();
+const nla = new NlaClient({ receiptStore: receipts, network: "anvil", confirmer: interactiveConfirmer });
+const result = await nla.collect({ escrowUid, fulfillmentUid, deployment: deploymentPath, rpcUrl });
+if (!result.executed) throw new Error("Collection was not confirmed.");
+const after = await publicClient.readContract({ address: deployment.addresses.mockERC20A, abi: erc20Abi, functionName: "balanceOf", args: [recipient] });
+if (after <= before) throw new Error(`Collection did not increase recipient balance: ${before} -> ${after}`);
+console.log(JSON.stringify({ collection: result, recipient, balanceBefore: before.toString(), balanceAfter: after.toString(), delta: (after - before).toString() }));

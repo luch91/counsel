@@ -32,6 +32,16 @@ describe("oracle neutrality", () => {
     expect(result.safeToProceed).toBe(false);
   });
 
+  it("consults an injected affiliation resolver", () => {
+    const result = checkOracleNeutrality({
+      oracle: "0x3333333333333333333333333333333333333333",
+      buyer,
+      seller,
+      affiliationResolver: ({ oracle }) => oracle.endsWith("3333"),
+    });
+    expect(result.status).toBe("self-dealing");
+    expect(result.safeToProceed).toBe(false);
+  });
   it("recognizes the public Sepolia demo oracle", () => {
     const result = checkOracleNeutrality({
       oracle: PUBLIC_SEPOLIA_ORACLE,

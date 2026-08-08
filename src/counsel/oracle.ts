@@ -14,6 +14,13 @@ export const oracleCheckInputSchema = z.object({
 
 export type OracleCheckInput = z.input<typeof oracleCheckInputSchema>;
 
+/** Optional external identity or reputation lookup for affiliation risk. */
+export type AffiliationResolver = (input: {
+  oracle: string;
+  buyer?: string;
+  seller?: string;
+}) => boolean;
+
 export interface OracleCheck {
   status: "known-neutral" | "self-dealing" | "unverified";
   safeToProceed: boolean;
@@ -21,9 +28,12 @@ export interface OracleCheck {
   recommendation?: string;
 }
 
-export function checkOracleNeutrality(input: OracleCheckInput): OracleCheck {
+export function checkOracleNeutrality(
+  input: OracleCheckInput & { affiliationResolver?: AffiliationResolver },
+): OracleCheck {
   const parsed = oracleCheckInputSchema.parse(input);
   const oracle = parsed.oracle.toLowerCase();
+  const resolver = input.affiliationResolver;
   const roles = [
     parsed.buyer && { label: "buyer", address: parsed.buyer.toLowerCase() },
     parsed.seller && { label: "seller", address: parsed.seller.toLowerCase() },
@@ -36,6 +46,15 @@ export function checkOracleNeutrality(input: OracleCheckInput): OracleCheck {
       safeToProceed: false,
       reasons: [`The proposed oracle is also the ${matchingRole.label}.`],
       recommendation: `Use a mutually trusted independent oracle, such as the public Sepolia demo oracle ${PUBLIC_SEPOLIA_ORACLE}, or record an explicit principal override.`,
+    };
+  }
+
+  if (resolver?.({ oracle, buyer: parsed.buyer, seller: parsed.seller })) {
+    return {
+      status: "self-dealing",
+      safeToProceed: false,
+      reasons: ["An external affiliation resolver identified the oracle as counterparty-affiliated."],
+      recommendation: "Use an independent oracle or obtain explicit principal approval after reviewing the affiliation evidence.",
     };
   }
 

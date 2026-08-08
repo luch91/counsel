@@ -3,7 +3,7 @@ import { stdin, stdout } from "node:process";
 import type { SafeNetwork } from "./commands.js";
 
 export interface ConfirmationCommand {
-  executable: "nla" | "alkahest-sdk";
+  executable: "nla" | "alkahest" | "alkahest-sdk" | "genlayer";
   args: string[];
   display: string;
 }

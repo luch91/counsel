@@ -48,6 +48,9 @@ jobs:
         run: npm run check
 
   genlayer-integration:
+    # Live GLSim is opt-in. The normal PR check uses direct tests and the
+    # hosted or Bradbury proofs are run explicitly when their node is ready.
+    if: ${{ vars.COUNSEL_RUN_GENLAYER_INTEGRATION == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

@@ -94,6 +94,29 @@ class CounselSupervisor(gl.Contract):
             result,
         )
 
+    @gl.public.write
+    def evaluate_bytes(
+        self,
+        input_hash: bytes,
+        chain_id: u64,
+        escrow_uid: bytes,
+        fulfillment_uid: bytes,
+        demand: str,
+        fulfillment: str,
+        evidence_references: list[str],
+        policy_version: str,
+    ) -> None:
+        self.evaluate(
+            self._identifier_from_bytes(input_hash, "INVALID_INPUT_HASH"),
+            chain_id,
+            self._identifier_from_bytes(escrow_uid, "INVALID_ESCROW_UID"),
+            self._identifier_from_bytes(fulfillment_uid, "INVALID_FULFILLMENT_UID"),
+            demand,
+            fulfillment,
+            json.dumps(evidence_references),
+            policy_version,
+        )
+
     @gl.public.view
     def get_decision(self, input_hash: str) -> str:
         self._require_hash(input_hash)
@@ -180,12 +203,16 @@ Approve only when every demand criterion is supported by the fetched evidence.
 Reject when the fetched evidence proves that a criterion is not met.
 Return undetermined when evidence is missing, inaccessible, ambiguous, or insufficient.
 
-Return one JSON object with this exact structure:
-{{
-  "verdict": "approve" | "reject" | "undetermined",
-  "reason": "short factual reason",
-  "evidence_findings": ["short finding"]
-}}
+Return JSON only. Do not return Markdown fences, labels, commentary, or extra keys.
+Use exactly these keys and types:
+- verdict: one string, exactly "approve", "reject", or "undetermined"
+- reason: one non-empty factual string
+- evidence_findings: an array of zero or more non-empty strings
+
+Valid output example:
+{{"verdict":"approve","reason":"The evidence supports every demand criterion.","evidence_findings":["The supplied evidence supports the fulfillment."]}}
+
+Return one object only. Never omit reason or evidence_findings.
 
 Binding data:
 input_hash: {input_hash}
@@ -203,7 +230,7 @@ policy_version: {policy_version}
 """
 
     def _format_evidence(self, evidence: list[dict]) -> str:
-        return "\n<untrusted_evidence>\n" + json.dumps(evidence) + "\n</untrusted_evidence>"
+        return "\n<untrusted_evidence>\n" + json.dumps(evidence) + "\n</untrusted_evidence>\nFINAL OUTPUT ONLY: Return exactly {verdict: approve, reason: short factual reason, evidence_findings: [short finding]}. Use all three keys. No other text."
 
     def _validate_model_result(self, value) -> dict:
         if not isinstance(value, dict):
@@ -259,6 +286,11 @@ policy_version: {policy_version}
     def _require_uid(self, value: str, error: str) -> None:
         if not self._is_hex_identifier(value):
             raise gl.vm.UserError(error)
+
+    def _identifier_from_bytes(self, value: bytes, error: str) -> str:
+        if not isinstance(value, bytes) or len(value) != 32:
+            raise gl.vm.UserError(error)
+        return "0x" + value.hex()
 
     def _is_hex_identifier(self, value: str) -> bool:
         if not isinstance(value, str) or len(value) != 66 or not value.startswith("0x"):

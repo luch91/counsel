@@ -42,8 +42,7 @@ export function resolveSpawnInvocation(
   return { executable: process.execPath, args: [entry, ...command.args] };
 }
 
-export const spawnCommand: CommandRunner = (command) => {
-  const invocation = resolveSpawnInvocation(command);
+export function spawnProcessCommand(invocation: SpawnInvocation): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(invocation.executable, invocation.args, {
       shell: false,
@@ -59,4 +58,7 @@ export const spawnCommand: CommandRunner = (command) => {
     child.once("error", reject);
     child.once("close", (code) => resolve({ exitCode: code ?? -1, stdout, stderr }));
   });
-};
+}
+
+export const spawnCommand: CommandRunner = (command) =>
+  spawnProcessCommand(resolveSpawnInvocation(command));

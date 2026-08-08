@@ -32,7 +32,7 @@ export const receiptSchema = z.object({
   phase: receiptPhaseSchema,
   escrowUid: z.string().optional(),
   command: z.object({
-    executable: z.enum(["nla", "alkahest-sdk", "genlayer"]),
+    executable: z.enum(["nla", "alkahest", "alkahest-sdk", "genlayer"]),
     args: z.array(z.string()),
     display: z.string().min(1),
   }),

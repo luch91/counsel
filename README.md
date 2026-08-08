@@ -19,7 +19,7 @@ The full create, fulfill, arbitrate, and collect lifecycle is proven on a dispos
 
 The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
 
-Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet deployment and finalized evaluation proof are complete. Public testnet deployment remains out of scope.
+Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet and public Bradbury deployment and finalized evaluation proofs are complete. Mainnet remains out of scope.
 
 ## Safety properties
 
@@ -180,4 +180,44 @@ Reproduction details and public transaction evidence are tracked in [upstream is
 
 Counsel v1.0.0 is released. [PR #1](https://github.com/luch91/counsel/pull/1), [PR #2](https://github.com/luch91/counsel/pull/2), [PR #3](https://github.com/luch91/counsel/pull/3), and [PR #4](https://github.com/luch91/counsel/pull/4) are merged. The independent public lifecycle and collection balance delta are proven.
 
-GenLayer supervision is in v1.1. The contract, direct tests, TypeScript client, hosted Studionet deployment, and finalized approve proof are complete. Public-network proof remains outstanding. Alkahest composable-arbiter support is not yet scheduled.
+GenLayer supervision is in v1.1. The contract, direct tests, TypeScript client, hosted Studionet deployment, and finalized Bradbury approve proof are complete. Mainnet remains out of scope. Alkahest composable-arbiter command wrapping and Counsel integration are implemented against the installed `alkahest-cli` v0.1.0 command surface. The local Anvil create, fulfill, arbitrate, collect, and expired reclaim proof is complete with a disposable signer kept outside Counsel code.
+
+
+### Combined local proof
+
+This opt-in proof connects the NLA escrow to a local GenLayer supervisor. It requires Anvil on `127.0.0.1:8545`, GLSim or Studio on `127.0.0.1:4000/api`, and a disposable Anvil wallet selected in NLA. It does not use a public network.
+
+```powershell
+# Start Anvil and local GLSim or Studio first
+nla switch anvil
+nla wallet:set --private-key <disposable-anvil-private-key>
+$env:COUNSEL_COMBINED_PROOF = "1"
+npm run local:combined-proof
+Remove-Item Env:COUNSEL_COMBINED_PROOF
+nla wallet:clear
+```
+
+The script deploys the supervisor, drafts and creates an escrow, submits a fulfillment, reads the finalized GenLayer decision, sends the approved result through the arbitration bridge, collects the escrow, and checks the token balance delta. The proof must stop if GenLayer returns `undetermined` or if the local model cannot return the required decision schema.
+
+## GenLayer Bradbury proof
+
+This proof is opt-in and uses Testnet Bradbury only. It requires a separate funded Bradbury wallet with testnet GEN. Do not reuse the Sepolia or NLA wallet.
+
+```powershell
+genlayer network set testnet-bradbury
+$env:COUNSEL_GENLAYER_BRADBURY_PRIVATE_KEY = "<bradbury-testnet-private-key>"
+$env:COUNSEL_GENLAYER_BRADBURY = "1"
+.venv\Scripts\python.exe -m pytest tests/integration/test_bradbury_proof.py -q -s --network testnet_bradbury
+Remove-Item Env:COUNSEL_GENLAYER_BRADBURY
+Remove-Item Env:COUNSEL_GENLAYER_BRADBURY_PRIVATE_KEY
+```
+
+The test verifies the CLI network before deployment and fails if it is not Bradbury. It deploys the supervisor, evaluates the public GenLayer networks documentation, waits for finality, reads the decision, and requires `approve`. The shared Bradbury and Asimov faucet is documented at https://testnet-faucet.genlayer.foundation. The proof does not run as part of `npm run check`.\n\n- Final supervisor contract: `0x3A3aD40eBD3AdcbFd79467b55C8e64304093FC4a`\n- Finalized evaluation transaction: `0x5807edb7964e8bf9f5c356ec889a521e84760ab63f96a83bc031a6d7d726ed3b`\n- Final verdict: `approve`\n- Canonical input hash: `0x9acf3e0e44b7472853bfd40b05a90b3ab53a0b025a485f578dbb8496aa0a9d2e`\n\nThe public Bradbury proof is complete for the byte adapter path.
+
+## Alkahest local proof
+
+`alkahest-cli` is a development dependency. Its executable is `alkahest`. Counsel only targets `anvil` for this backend. It verifies command construction and confirmation gates in the default test suite.
+
+The CLI requires a signer through `--private-key`, `--mnemonic`, or Ledger. Counsel does not read, store, or pass signing secrets. The verified local proof record is in `data/alkahest-anvil-proof.json` and uses only the disposable Anvil signer. It includes the stacked AllArbiter escrow, full-wrapper arbitration, collection balance delta, and expired escrow reclaim evidence.
+
+Verified escrow UID: `0x34115ae9d034ffa9cf4cf347bc235eebc7f32220f14f79779bc04f2ced4ff516`. Verified fulfillment UID: `0xf49ed751805091934aa410e32052c8586a749a46d02b7bb1c6df20f3566c9380`. Collection transaction: `0x25d3d6f996db168dd1756c917a439b3eebd5d7fd4f5e59052d26cbbea72b805d`. Expired reclaim transaction: `0x9a2c152f3f0e5c1ea2ac9d7c2bfc3dff97d32b1f775a19dba5f1222e451d5b17`.
