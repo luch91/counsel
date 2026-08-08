@@ -228,6 +228,20 @@ Internet Court is an open coordination skill, not a native court RPC or SDK. Cou
 
 The implementation follows the official [Internet Court skill](https://github.com/internet-court/internet-court-skill), [GenLayer review adapter](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-intelligent-contracts/SKILL.md), and [ERC-7710 connector](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-erc7710-connector/SKILL.md). `GenLayerInternetCourtTransport` adapts the existing supervisor client through an injected input mapper. A concrete external transport, relayer, or revocation controller remains deployment-specific and is not included in this pass. See [issue #12](https://github.com/luch91/counsel/issues/12).
 
+### Local manual relay proof
+
+The repository includes a minimal EVM revocation controller for the manual relay mode described in [issue #17](https://github.com/luch91/counsel/issues/17). It accepts only the configured relayer, rejects replayed decisions, rejects expired decisions, and supports `constrain`, `revoke`, and `pause` outcomes. This is a local proof adapter, not a public Internet Court deployment.
+
+With Anvil running on `http://127.0.0.1:8545`, run:
+
+```text
+npm run compile:relay
+$env:COUNSEL_RELAY_PROOF="1"
+npm run local:relay-proof
+```
+
+The script asks for an explicit `YES` confirmation before deployment and relay. It uses disposable Anvil accounts only and reports the controller address, deployment transaction, relay transaction, and rejected replay and owner attempts. Do not use this proof with a public wallet or a production controller.
+
 ### Verified combined proof
 
 The combined local proof is complete. It used Anvil escrow UID `0x594acb9a7f211e0953107b5517b851b2b36d069385e4661c6012325c96ede349` and fulfillment UID `0x13b6de2b8a645fd435a9a2eeca7daf66d5ab82cc1ed3ce902cfc906ecab0b7ff`.
