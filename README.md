@@ -221,3 +221,9 @@ The test verifies the CLI network before deployment and fails if it is not Bradb
 The CLI requires a signer through `--private-key`, `--mnemonic`, or Ledger. Counsel does not read, store, or pass signing secrets. The verified local proof record is in `data/alkahest-anvil-proof.json` and uses only the disposable Anvil signer. It includes the stacked AllArbiter escrow, full-wrapper arbitration, collection balance delta, and expired escrow reclaim evidence.
 
 Verified escrow UID: `0x34115ae9d034ffa9cf4cf347bc235eebc7f32220f14f79779bc04f2ced4ff516`. Verified fulfillment UID: `0xf49ed751805091934aa410e32052c8586a749a46d02b7bb1c6df20f3566c9380`. Collection transaction: `0x25d3d6f996db168dd1756c917a439b3eebd5d7fd4f5e59052d26cbbea72b805d`. Expired reclaim transaction: `0x9a2c152f3f0e5c1ea2ac9d7c2bfc3dff97d32b1f775a19dba5f1222e451d5b17`.
+
+## Internet Court v1.2 adapter
+
+Internet Court is an open coordination skill, not a native court RPC or SDK. Counsel uses an injected transport in `src/internet-court/` and does not assume an external endpoint. The adapter validates the official review input and decision shapes, requires confirmation before submission, records receipts, and maps `continue` to proceed, `warn` or `constrain` to review, `revoke` to stop, and `escalate` to review. Pending or malformed decisions are hard stops.
+
+The implementation follows the official [Internet Court skill](https://github.com/internet-court/internet-court-skill), [GenLayer review adapter](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-intelligent-contracts/SKILL.md), and [ERC-7710 connector](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-erc7710-connector/SKILL.md). A concrete external transport, relayer, or revocation controller remains deployment-specific and is not included in this pass. See [issue #12](https://github.com/luch91/counsel/issues/12).
