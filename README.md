@@ -197,7 +197,7 @@ Remove-Item Env:COUNSEL_COMBINED_PROOF
 nla wallet:clear
 ```
 
-The script deploys the supervisor, drafts and creates an escrow, submits a fulfillment, reads the finalized GenLayer decision, sends the approved result through the arbitration bridge, collects the escrow, and checks the token balance delta. The proof must stop if GenLayer returns `undetermined` or if the local model cannot return the required decision schema.
+The script deploys the supervisor, drafts and creates an escrow, submits a fulfillment, packages the review through the Internet Court envelope and GenLayer transport, reads the finalized decision, sends the approved result through the arbitration bridge, collects the escrow, and checks the token balance delta. The proof must stop if GenLayer returns `undetermined`, Internet Court returns `escalate`, or the local model cannot return the required decision schema.
 
 ## GenLayer Bradbury proof
 
