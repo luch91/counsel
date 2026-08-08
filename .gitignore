@@ -12,3 +12,5 @@ counsel-v1-spec.md
 __pycache__/
 *.pyc
 artifacts/
+cache/
+out/
