@@ -81,7 +81,7 @@ describe("Internet Court adapter", () => {
         finalityState: "finalized" as const,
         status: "FINALIZED",
         decision: {
-          verdict: "approve" as const,
+          verdict: input.demand === "undetermined" ? "undetermined" as const : "approve" as const,
           inputHash: `0x${"b".repeat(64)}` as `0x${string}`,
           policyVersion: "counsel-1",
           reason: "Reviewed",
@@ -102,5 +102,7 @@ describe("Internet Court adapter", () => {
     }));
     const submitted = await transport.submitReview(review);
     expect((await transport.readDecision(submitted.submissionId)).decision).toMatchObject({ decision: "continue" });
+    const escalated = await transport.submitReview({ ...review, objective: "undetermined" });
+    expect((await transport.readDecision(escalated.submissionId)).decision).toMatchObject({ decision: "escalate" });
   });
 });

@@ -10,13 +10,17 @@ import { draftDemand } from "../counsel/index.js";
 import { JsonReceiptStore } from "../receipts/index.js";
 import { arbitrateFromGenLayer } from "../agent/genlayer-bridge.js";
 import { TrustedOracleClient } from "../sdk-wrapper/index.js";
+import { GenLayerInternetCourtTransport, InternetCourtClient, type AgentPerformanceReviewInput } from "../internet-court/index.js";
 
 class GlsimClient implements GenLayerReadClient, GenLayerWriteClient {
   constructor(private readonly url: string) {}
 
   async request<T>(input: { method: string; params?: readonly unknown[] } | string, params: unknown = []): Promise<T> {
     const response = await fetch(this.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: typeof input === "string" ? input : input.method, params: typeof input === "string" ? params : input.params ?? [] }) });
-    if (!response.ok) throw new Error(`GLSim HTTP ${response.status}`);
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`GLSim HTTP ${response.status}: ${body}`);
+    }
     const payload = await response.json() as { result?: T; error?: { message?: string } };
     if (payload.error) throw new Error(payload.error.message ?? "GLSim RPC error");
     return payload.result as T;
@@ -138,12 +142,30 @@ const supervisionInput = {
   evidenceReferences: ["https://example.com"],
   policyVersion: "counsel-1",
 };
-const submitted = await genlayerClient.submitEvaluation(supervisionInput);
-const finality = await genlayerClient.readFinalizedDecision(submitted.transactionId, supervisionInput);
-if (!finality.decision || finality.decision.verdict !== "approve") {
-  throw new Error(`Combined proof requires approve, received ${finality.decision?.verdict ?? finality.finalityState}.`);
+const courtInput: AgentPerformanceReviewInput = {
+  mandateId: `escrow:${escrowUid}`,
+  objective: demand.demand,
+  authoritySummary: "Release the escrow only when the fulfillment meets the demand.",
+  prohibitedActions: ["Release funds without a finalized review."],
+  rubric: demand.checklist,
+  reviewWindow: { startsAt: new Date().toISOString(), endsAt: new Date(Date.now() + 3600000).toISOString() },
+  actionReceipts: [],
+  outputs: [{ artifactId: fulfillmentUid, uri: "https://docs.genlayer.com", summary: fulfillmentText }],
+  costs: { txCount: 2, nativeGasSpent: "0" },
+  priorDecisions: [],
+};
+const courtTransport = new GenLayerInternetCourtTransport(genlayerClient, (input) => ({
+  ...supervisionInput,
+  demand: input.objective,
+}));
+const court = new InternetCourtClient({ transport: courtTransport, receipts: store, confirmer: async () => true });
+const submitted = await court.submitReview(courtInput);
+if (!submitted.executed || !submitted.submissionId) throw new Error("Internet Court review submission was not executed.");
+const courtDecision = await court.readFinalizedDecision(submitted.submissionId);
+if (courtDecision.decision !== "continue") {
+  throw new Error(`Combined proof requires continue, received ${courtDecision.decision}.`);
 }
-console.log(`GenLayer verdict: ${finality.decision.verdict}`);
+console.log(`Internet Court decision: ${courtDecision.decision}`);
 
 const oracleWallet = createWalletClient({
   account: oracleAddress,
@@ -158,7 +180,7 @@ const oracle = new TrustedOracleClient({
 });
 await arbitrateFromGenLayer(
   {
-    transactionId: submitted.transactionId,
+    transactionId: submitted.submissionId as `0x${string}`,
     supervisionInput,
     fulfillmentUid: fulfillmentUid as `0x${string}`,
     existingDecisionVerifiedAbsent: true,
