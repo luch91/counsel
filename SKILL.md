@@ -31,7 +31,7 @@ Seller flow:
 
 `contracts/counsel_supervisor.py` and `src/genlayer/` provide a GenLayer supervisor backend. `src/agent/genlayer-bridge.ts` maps finalized `approve` and `reject` decisions to boolean arbitration decisions. An `undetermined` result stops the flow and requires human review.
 
-Hosted Studionet deployment and finalized evaluation proof are complete. Testnet Asimov and Testnet Bradbury remain out of scope. Public testnet proof is not complete.
+Oracle neutrality supports an injected affiliation resolver for external identity or reputation data. The default behavior only checks exact counterparty matches and known-neutral addresses; genuine sybil or affiliation detection needs an external resolver. Studio integration remains opt-in. Bradbury public proof is complete for the tested byte adapter: the supervisor deployment and evaluation finalized, and `get_decision` returned `approve`. Mainnet remains out of scope.
 
 ## What Counsel never does
 
@@ -47,4 +47,4 @@ Counsel refuses unsafe networks, shell interpolation, private-key arguments, unv
 
 Run `npm run check` for typecheck, TypeScript tests, direct GenLayer tests, build, and the offline demo. Run the opt-in integration test only against a local GLSim or Studio endpoint configured as `studionet`.
 
-Alkahest composable-arbiter support is not part of this scope.
+Alkahest composable-arbiter command wrapping is implemented in src/alkahest-wrapper and AlkahestCounsel. It targets `alkahest-cli` v0.1.0 and its `alkahest` executable on Anvil only. The local Anvil proof is complete for stacked demand encoding, escrow creation, string fulfillment, full-wrapper trusted-oracle arbitration, collection with a positive balance delta, and expired escrow reclaim. The disposable signer was kept outside Counsel code. Public Alkahest deployment is not enabled.

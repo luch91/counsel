@@ -96,6 +96,27 @@ def test_malformed_binding_is_rejected(direct_vm, direct_deploy):
         contract.evaluate(*args)
 
 
+def test_byte_identifiers_use_the_same_validation_and_decision_path(
+    direct_vm,
+    direct_deploy,
+):
+    contract = deploy(direct_deploy)
+    mock_evidence(direct_vm)
+    mock_verdict(direct_vm, "approve")
+
+    contract.evaluate_bytes(
+        bytes.fromhex(INPUT_HASH[2:]),
+        11155111,
+        bytes.fromhex(ESCROW_UID[2:]),
+        bytes.fromhex(FULFILLMENT_UID[2:]),
+        "Deliver a report with a public checksum.",
+        "The report and checksum are available in the evidence.",
+        [EVIDENCE_URL],
+        "counsel-1",
+    )
+
+    assert read_decision(contract)["verdict"] == "approve"
+
 def test_non_https_evidence_is_rejected(direct_vm, direct_deploy):
     contract = deploy(direct_deploy)
 
