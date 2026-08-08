@@ -5,10 +5,10 @@ import { NlaClient } from "../cli-wrapper/index.js";
 import { JsonReceiptStore } from "../receipts/index.js";
 import { interactiveConfirmer } from "../cli-wrapper/confirm.js";
 
-const escrowUid = "0x5bad1a805b598ec784d2774daf4567b6b43790912c5b916fcc6de807376929d5" as `0x${string}`;
-const fulfillmentUid = "0x8d8c9873bac4a444a1e952ab22df9154fbc2f22394d51965e44f86eda75f4ad6" as `0x${string}`;
-const rpcUrl = "http://127.0.0.1:18545";
-const deploymentPath = "data/anvil-deployment.json";
+const escrowUid = (process.env.HOSTED_ESCROW_UID ?? "0x5bad1a805b598ec784d2774daf4567b6b43790912c5b916fcc6de807376929d5") as `0x${string}`;
+const fulfillmentUid = (process.env.HOSTED_FULFILLMENT_UID ?? "0x8d8c9873bac4a444a1e952ab22df9154fbc2f22394d51965e44f86eda75f4ad6") as `0x${string}`;
+const rpcUrl = process.env.NLA_LOCAL_RPC_URL ?? "http://127.0.0.1:18545";
+const deploymentPath = process.env.NLA_DEPLOYMENT_PATH ?? "data/anvil-deployment.json";
 const deployment = JSON.parse(await readFile(deploymentPath, "utf8")) as { addresses: { mockERC20A: Address } };
 const publicClient = createPublicClient({ chain: foundry, transport: http(rpcUrl) });
 const recipient = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" as Address;

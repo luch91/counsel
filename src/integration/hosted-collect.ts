@@ -65,15 +65,18 @@ class HostedClient implements GenLayerReadClient {
   }
 }
 
-const escrowUid = "0x5bad1a805b598ec784d2774daf4567b6b43790912c5b916fcc6de807376929d5" as `0x${string}`;
-const fulfillmentUid = "0x8d8c9873bac4a444a1e952ab22df9154fbc2f22394d51965e44f86eda75f4ad6" as `0x${string}`;
+const escrowUid = (process.env.HOSTED_ESCROW_UID ?? "0x5bad1a805b598ec784d2774daf4567b6b43790912c5b916fcc6de807376929d5") as `0x${string}`;
+const fulfillmentUid = (process.env.HOSTED_FULFILLMENT_UID ?? "0x8d8c9873bac4a444a1e952ab22df9154fbc2f22394d51965e44f86eda75f4ad6") as `0x${string}`;
 const transactionId = (process.env.HOSTED_TX_ID ?? "0xc71b96fcec215cb160345029baf0817ba78138a80cdb1f3b7248b0c0b64f6357") as `0x${string}`;
-const input = { chainId: 61999, escrowUid, fulfillmentUid, demand: "Deliverable: Provide a public evidence reference. Acceptance criteria: The fulfillment includes an HTTPS evidence URL. Required evidence: A public HTTPS evidence reference. Deadline: Within this disposable local proof. Decision rule: approve only if every acceptance criterion and required evidence item is satisfied; otherwise reject.", fulfillment: "The fulfillment includes this HTTPS evidence URL: https://docs.genlayer.com", evidenceReferences: ["https://docs.genlayer.com"], policyVersion: "counsel-1" };
-const hosted = new CounselGenLayerClient({ address: "0x975E83ed22f8ACA5BFd84237129E5669e19D0b6f", readClient: new HostedClient("https://studio.genlayer.com/api") });
+const genlayerAddress = (process.env.HOSTED_CONTRACT ?? "0x975E83ed22f8ACA5BFd84237129E5669e19D0b6f") as `0x${string}`;
+const chainId = Number(process.env.HOSTED_CHAIN_ID ?? "61999");
+const localRpc = process.env.NLA_LOCAL_RPC_URL ?? "http://127.0.0.1:18545";
+const input = { chainId, escrowUid, fulfillmentUid, demand: "Deliverable: Provide a public evidence reference. Acceptance criteria: The fulfillment includes an HTTPS evidence URL. Required evidence: A public HTTPS evidence reference. Deadline: Within this disposable local proof. Decision rule: approve only if every acceptance criterion and required evidence item is satisfied; otherwise reject.", fulfillment: "The fulfillment includes this HTTPS evidence URL: https://docs.genlayer.com", evidenceReferences: ["https://docs.genlayer.com"], policyVersion: "counsel-1" };
+const hosted = new CounselGenLayerClient({ address: genlayerAddress, readClient: new HostedClient(process.env.HOSTED_RPC_URL ?? "https://studio.genlayer.com/api") });
 const decision = await hosted.readFinalizedDecision(transactionId, input);
 if (decision.decision?.verdict !== "approve") throw new Error(`Expected finalized approve, got ${decision.decision?.verdict ?? decision.finalityState}`);
 const deployment = JSON.parse(await readFile("data/anvil-deployment.json", "utf8")) as { addresses: ChainAddresses };
-const wallet = createWalletClient({ account: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" as Address, chain: foundry, transport: http("http://127.0.0.1:18545") }).extend(publicActions);
+const wallet = createWalletClient({ account: (process.env.NLA_ORACLE_ADDRESS ?? "0x70997970C51812dc3A010C7d01b50e0d17dc79C8") as Address, chain: foundry, transport: http(localRpc) }).extend(publicActions);
 const receipts = new JsonReceiptStore();
 const oracle = new TrustedOracleClient({ client: makeClient(wallet, deployment.addresses), receiptStore: receipts, network: "anvil", confirmer: interactiveConfirmer });
 const result = await arbitrateFromGenLayer({ transactionId, supervisionInput: input, fulfillmentUid, existingDecisionVerifiedAbsent: true }, { genlayer: hosted, oracle, receipts });
