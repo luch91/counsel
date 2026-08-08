@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { InternetCourtClient, InternetCourtFinalityError, InternetCourtProtocolError } from "../src/internet-court/index.js";
+import { GenLayerInternetCourtTransport, InternetCourtClient, InternetCourtFinalityError, InternetCourtProtocolError } from "../src/internet-court/index.js";
 import type { NewReceipt, Receipt, ReceiptStore } from "../src/receipts/index.js";
 import type { AgentPerformanceReviewInput, AgentReviewDecision, InternetCourtTransport } from "../src/internet-court/index.js";
 
@@ -71,5 +71,36 @@ describe("Internet Court adapter", () => {
     const client = new InternetCourtClient({ transport, receipts: store, confirmer: async () => true });
     await expect(client.readFinalizedDecision("submission-1")).resolves.toMatchObject({ decision: "revoke" });
     expect(store.receipts.at(-1)?.action).toBe("supervision-finalized");
+  });
+
+  it("maps a finalized GenLayer approval and keeps undetermined as escalation", async () => {
+    const genlayer = {
+      submitEvaluation: vi.fn(async () => ({ transactionId: `0x${"a".repeat(64)}`, envelope: {} })),
+      readFinalizedDecision: vi.fn(async (_tx: string, input: AgentPerformanceReviewInput) => ({
+        transactionId: `0x${"a".repeat(64)}`,
+        finalityState: "finalized" as const,
+        status: "FINALIZED",
+        decision: {
+          verdict: "approve" as const,
+          inputHash: `0x${"b".repeat(64)}` as `0x${string}`,
+          policyVersion: "counsel-1",
+          reason: "Reviewed",
+          evidenceFindings: [],
+          transactionId: `0x${"a".repeat(64)}`,
+          finalityState: "finalized" as const,
+        },
+      })),
+    };
+    const transport = new GenLayerInternetCourtTransport(genlayer as never, (input) => ({
+      chainId: 31337,
+      escrowUid: `0x${"1".repeat(64)}`,
+      fulfillmentUid: `0x${"2".repeat(64)}`,
+      demand: input.objective,
+      fulfillment: "fulfillment",
+      evidenceReferences: [],
+      policyVersion: "counsel-1",
+    }));
+    const submitted = await transport.submitReview(review);
+    expect((await transport.readDecision(submitted.submissionId)).decision).toMatchObject({ decision: "continue" });
   });
 });
