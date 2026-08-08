@@ -227,3 +227,14 @@ Verified escrow UID: `0x34115ae9d034ffa9cf4cf347bc235eebc7f32220f14f79779bc04f2c
 Internet Court is an open coordination skill, not a native court RPC or SDK. Counsel uses an injected transport in `src/internet-court/` and does not assume an external endpoint. The adapter validates the official review input and decision shapes, requires confirmation before submission, records receipts, and maps `continue` to proceed, `warn` or `constrain` to review, `revoke` to stop, and `escalate` to review. Pending or malformed decisions are hard stops.
 
 The implementation follows the official [Internet Court skill](https://github.com/internet-court/internet-court-skill), [GenLayer review adapter](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-intelligent-contracts/SKILL.md), and [ERC-7710 connector](https://raw.githubusercontent.com/internet-court/internet-court-skill/main/integrations/genlayer-erc7710-connector/SKILL.md). `GenLayerInternetCourtTransport` adapts the existing supervisor client through an injected input mapper. A concrete external transport, relayer, or revocation controller remains deployment-specific and is not included in this pass. See [issue #12](https://github.com/luch91/counsel/issues/12).
+
+### Verified combined proof
+
+The combined local proof is complete. It used Anvil escrow UID `0x594acb9a7f211e0953107b5517b851b2b36d069385e4661c6012325c96ede349` and fulfillment UID `0x13b6de2b8a645fd435a9a2eeca7daf66d5ab82cc1ed3ce902cfc906ecab0b7ff`.
+
+- GenLayer finalized evaluation: `0xd5d8b3207ac61682e88ed760b141a130db4fd1d9f07ebb66c9cea2b574b7f62e`
+- Arbitration: `0x1e6d0e5bb8df404d1a8bb98818b18365c2be6b3be52b9e7cb71dee7f51ffbf5e`
+- Collection: `0xe82d0c6c9fdc5b28b620dddc812736194a1f2dc5eecf2aaa695cd758051e8323`
+- Anvil token balance delta: `1`
+
+The finalized GenLayer verdict was `approve`. The proof used a disposable local signer outside Counsel code. Mainnet remains out of scope.
