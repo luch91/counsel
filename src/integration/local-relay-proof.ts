@@ -33,6 +33,10 @@ const permission = `0x${"b".repeat(64)}` as Hex;
 const constraints = `0x${"c".repeat(64)}` as Hex;
 const expiry = BigInt(Math.floor(Date.now() / 1000) + 3600);
 const args = [mandate, permission, 2, constraints, 1n, expiry] as const;
+const submit = async (decisionArgs: readonly [Hex, Hex, number, Hex, bigint, bigint]) => {
+  const hash = await relayWallet.writeContract({ address: controller, abi: artifact.abi, functionName: "applyGenLayerDecision", args: decisionArgs });
+  return { hash, receipt: await publicClient.waitForTransactionReceipt({ hash }) };
+};
 const tx = await relayWallet.writeContract({ address: controller, abi: artifact.abi, functionName: "applyGenLayerDecision", args });
 await publicClient.waitForTransactionReceipt({ hash: tx });
 const stored = await publicClient.readContract({ address: controller, abi: artifact.abi, functionName: "constraints", args: [permission] }) as Hex;
@@ -49,4 +53,18 @@ try {
   ownerRejected = (await publicClient.waitForTransactionReceipt({ hash: ownerTx })).status === "reverted";
 } catch { ownerRejected = true; }
 if (!ownerRejected) throw new Error("Non-relayer decision was not rejected.");
-console.log(JSON.stringify({ controller, deployment: deployHash, constrain: tx, replayRejected, ownerRejected, permission, constraints }));
+const revokePermission = `0x${"d".repeat(64)}` as Hex;
+const revoke = await submit([mandate, revokePermission, 3, constraints, 3n, expiry]);
+const revoked = await publicClient.readContract({ address: controller, abi: artifact.abi, functionName: "revoked", args: [revokePermission] });
+if (!revoked) throw new Error("Revoke decision did not block the permission.");
+const pausePermission = `0x${"e".repeat(64)}` as Hex;
+const pause = await submit([mandate, pausePermission, 4, constraints, 4n, expiry]);
+const paused = await publicClient.readContract({ address: controller, abi: artifact.abi, functionName: "paused", args: [pausePermission] });
+if (!paused) throw new Error("Escalate decision did not pause the permission.");
+let staleRejected = false;
+try {
+  const stale = await relayWallet.writeContract({ address: controller, abi: artifact.abi, functionName: "applyGenLayerDecision", args: [mandate, `0x${"f".repeat(64)}` as Hex, 2, constraints, 5n, 1n] });
+  staleRejected = (await publicClient.waitForTransactionReceipt({ hash: stale })).status === "reverted";
+} catch { staleRejected = true; }
+if (!staleRejected) throw new Error("Expired decision was not rejected.");
+console.log(JSON.stringify({ controller, deployment: deployHash, constrain: tx, revoke: revoke.hash, pause: pause.hash, replayRejected, ownerRejected, staleRejected, permission, constraints }));
