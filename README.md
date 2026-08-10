@@ -242,6 +242,10 @@ npm run local:relay-proof
 
 The script asks for an explicit `YES` confirmation before deployment and relay. It uses disposable Anvil accounts only and reports the controller address, deployment transaction, relay transaction, and rejected replay and owner attempts. Do not use this proof with a public wallet or a production controller.
 
+### Bradbury bridge path
+
+GenLayer's official bridge boilerplate is the starting point for a public Bradbury bridge. The verified Bradbury settings are RPC `https://rpc-bradbury.genlayer.com`, chain ID `4221`, and the `testnetBradbury` GenLayerJS chain. The boilerplate still requires a deploy-your-own relay, GenLayer bridge contracts, an EVM target, and a LayerZero hub. No public bridge deployment is claimed. See [upstream issue #15](https://github.com/internet-court/internet-court-skill/issues/15) for the remaining bridge-specific questions.
+
 ### Verified combined proof
 
 The combined local proof is complete. It used Anvil escrow UID `0x594acb9a7f211e0953107b5517b851b2b36d069385e4661c6012325c96ede349` and fulfillment UID `0x13b6de2b8a645fd435a9a2eeca7daf66d5ab82cc1ed3ce902cfc906ecab0b7ff`.

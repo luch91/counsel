@@ -52,3 +52,5 @@ Alkahest composable-arbiter command wrapping is implemented in src/alkahest-wrap
 ## Internet Court adapter
 
 Internet Court is a coordination skill. It does not provide a native court RPC or SDK. Counsel provides a protocol-neutral injected transport in `src/internet-court/`, plus `GenLayerInternetCourtTransport` for the existing supervisor client. It validates the official review envelope, requires confirmation before submission, stores receipts, and maps `continue`, `warn`, `constrain`, `revoke`, and `escalate` to safe Counsel dispositions. Pending or malformed decisions stop the flow. The repository also contains an opt-in local manual-relay proof with a minimal EVM revocation controller. It is limited to Anvil and does not claim a public Internet Court deployment or trustless bridge.
+
+The official GenLayer bridge boilerplate is the planned starting point for a Bradbury connector. Bradbury uses RPC `https://rpc-bradbury.genlayer.com`, chain ID `4221`, and the `testnetBradbury` GenLayerJS chain. The bridge remains unproven until its own relay service and EVM contracts pass a disposable testnet proof.
