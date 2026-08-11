@@ -244,7 +244,23 @@ The script asks for an explicit `YES` confirmation before deployment and relay. 
 
 ### Bradbury bridge path
 
-GenLayer's official bridge boilerplate is the starting point for a public Bradbury bridge. The verified Bradbury settings are RPC `https://rpc-bradbury.genlayer.com`, chain ID `4221`, and the `testnetBradbury` GenLayerJS chain. The boilerplate still requires a deploy-your-own relay, GenLayer bridge contracts, an EVM target, and a LayerZero hub. No public bridge deployment is claimed. See [upstream issue #15](https://github.com/internet-court/internet-court-skill/issues/15) for the remaining bridge-specific questions.
+The public Bradbury bridge path is proven with the official bridge boilerplate. The verified settings are RPC `https://rpc-bradbury.genlayer.com`, chain ID `4221`, and the `testnetBradbury` GenLayerJS chain.
+
+The proof found and corrected three integration gaps:
+
+- Current GenLayerJS can return `get_message` as a plain object. The relay accepts both object and `Map` responses.
+- A relay hash is marked as used only after a successful relay. A failed relay can be retried safely.
+- The Base receiver dispatches a verified packet to its configured application target. The destination target is a `StringReceiver`, not the bridge receiver itself.
+
+Evidence:
+
+- Finalized Bradbury transaction: `0x47cecb398b89bfc59a9ca50003c061465e0fbb9171b06ae136f7fe684c94b579`
+- Base BridgeReceiver with dispatch: `0x7a60ccAdBD46c926E7f76100168e6b5b60d4e681`
+- Base StringReceiver target: `0xfbb46Aa0B70d3B0119726f7abc903188eE3A4001`
+- Destination execution event: `0xec68a8a478c26fdba3479a7e8cdd0df7ddbf06c844e175d518b46d7068493877`
+- `StringReceiver.getMessageCount()` returned `1`.
+
+The relay and receiver changes are ready for an upstream pull request. The upstream merge is not claimed here.
 
 ### Verified combined proof
 

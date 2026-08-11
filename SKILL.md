@@ -31,7 +31,9 @@ Seller flow:
 
 `contracts/counsel_supervisor.py` and `src/genlayer/` provide a GenLayer supervisor backend. `src/agent/genlayer-bridge.ts` maps finalized `approve` and `reject` decisions to boolean arbitration decisions. An `undetermined` result stops the flow and requires human review.
 
-Oracle neutrality supports an injected affiliation resolver for external identity or reputation data. The default behavior only checks exact counterparty matches and known-neutral addresses; genuine sybil or affiliation detection needs an external resolver. Studio integration remains opt-in. Bradbury public proof is complete for the tested byte adapter: the supervisor deployment and evaluation finalized, and `get_decision` returned `approve`. Mainnet remains out of scope.
+Oracle neutrality supports an injected affiliation resolver for external identity or reputation data. The default behavior only checks exact counterparty matches and known-neutral addresses; genuine sybil or affiliation detection needs an external resolver. Studio integration remains opt-in. Bradbury public proof is complete for the tested byte adapter: the supervisor deployment and evaluation finalized, and `get_decision` returned `approve`. The Bradbury bridge destination proof is also complete: a finalized message reached a Base Sepolia `StringReceiver`, and `getMessageCount() == 1`. Mainnet remains out of scope.
+
+The bridge proof found and corrected three integration gaps: GenLayerJS object responses were accepted alongside `Map` responses, relay hashes were marked as used only after successful submission, and the EVM receiver dispatched verified packets to the configured application target. The upstream bridge pull request is pending.
 
 ## What Counsel never does
 
