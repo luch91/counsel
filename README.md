@@ -214,6 +214,8 @@ Remove-Item Env:COUNSEL_GENLAYER_BRADBURY_PRIVATE_KEY
 
 The test verifies the CLI network before deployment and fails if it is not Bradbury. It deploys the supervisor, evaluates the public GenLayer networks documentation, waits for finality, reads the decision, and requires `approve`. The shared Bradbury and Asimov faucet is documented at https://testnet-faucet.genlayer.foundation. The proof does not run as part of `npm run check`.\n\n- Final supervisor contract: `0x3A3aD40eBD3AdcbFd79467b55C8e64304093FC4a`\n- Finalized evaluation transaction: `0x5807edb7964e8bf9f5c356ec889a521e84760ab63f96a83bc031a6d7d726ed3b`\n- Final verdict: `approve`\n- Canonical input hash: `0x9acf3e0e44b7472853bfd40b05a90b3ab53a0b025a485f578dbb8496aa0a9d2e`\n\nThe public Bradbury proof is complete for the byte adapter path.
 
+The public Sepolia escrow evidence above proves the NLA create, fulfill, arbitration, collection, and balance delta. It used the independent Sepolia oracle path. A public Sepolia escrow arbitrated from a finalized GenLayer decision is not claimed because `data/sepolia-deployment.json` has no public contract addresses and no funded signer is configured. Do not run a new public mutation until a disposable funded Sepolia signer and verified deployment addresses are available.
+
 ## Alkahest local proof
 
 `alkahest-cli` is a development dependency. Its executable is `alkahest`. Counsel only targets `anvil` for this backend. It verifies command construction and confirmation gates in the default test suite.
