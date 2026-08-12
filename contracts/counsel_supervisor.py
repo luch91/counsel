@@ -18,7 +18,7 @@ class CounselSupervisor(gl.Contract):
     decisions: TreeMap[str, str]
 
     def __init__(self):
-        pass
+        self.decisions = TreeMap()
 
     @gl.public.write
     def evaluate(
@@ -78,10 +78,12 @@ class CounselSupervisor(gl.Contract):
             return self._validate_model_result(response)
 
         def validator_fn(leader_result) -> bool:
-            if not isinstance(leader_result, gl.vm.Return):
-                return False
             try:
-                proposed = self._validate_model_result(leader_result.calldata)
+                if isinstance(leader_result, gl.vm.Return):
+                    proposed_value = leader_result.calldata
+                else:
+                    proposed_value = leader_result
+                proposed = self._validate_model_result(proposed_value)
                 independent = leader_fn()
                 return proposed["verdict"] == independent["verdict"]
             except Exception:
