@@ -11,6 +11,7 @@
     "demo": "tsx src/demo/nla-demo.ts",
     "local:deploy": "tsx src/integration/local-deploy.ts",
     "local:smoke": "tsx src/integration/local-smoke.ts",
+    "sepolia:usdc-create": "tsx src/integration/sepolia-usdc-create.ts",
     "local:combined-proof": "tsx src/integration/local-combined-proof.ts",
     "compile:relay": "node scripts/compile-relay.mjs",
     "local:relay-proof": "tsx src/integration/local-relay-proof.ts",

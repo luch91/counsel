@@ -1,0 +1,27 @@
+import { contractAddresses, makeClient } from "alkahest-ts";
+import { encodeAbiParameters, parseAbiParameters, createWalletClient, http, publicActions } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { sepolia } from "viem/chains";
+import { interactiveConfirmer } from "../cli-wrapper/confirm.js";
+
+const privateKey = process.env.COUNSEL_ORACLE_PRIVATE_KEY;
+if (!privateKey || !/^(0x)?[a-fA-F0-9]{64}$/.test(privateKey)) throw new Error("Set COUNSEL_ORACLE_PRIVATE_KEY locally.");
+const oracle = (process.env.COUNSEL_SEPOLIA_ORACLE_ADDRESS ?? "0x43605143aD07537aD42158D31dFF51B2d035Ced3") as `0x${string}`;
+const token = (process.env.COUNSEL_SEPOLIA_TOKEN_ADDRESS ?? "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238") as `0x${string}`;
+const rpcUrl = process.env.COUNSEL_SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com";
+const amount = 1_000_000n;
+const account = privateKeyToAccount((privateKey.startsWith("0x") ? privateKey : `0x${privateKey}`) as `0x${string}`);
+if (account.address.toLowerCase() !== oracle.toLowerCase()) throw new Error(`Key derives ${account.address}, not ${oracle}.`);
+const wallet = createWalletClient({ account, chain: sepolia, transport: http(rpcUrl) }).extend(publicActions);
+const client = makeClient(wallet, contractAddresses["Ethereum Sepolia"]);
+const innerDemand = encodeAbiParameters(parseAbiParameters("(string query)"), [{ query: "Counsel independent Sepolia USDC proof 2026-08-12" }]);
+const demand = client.arbiters.general.trustedOracle.encodeDemand({ oracle, data: innerDemand });
+const expiration = BigInt(Math.floor(Date.now() / 1000) + 86400);
+const approve = await interactiveConfirmer({ network: "sepolia", command: { executable: "alkahest-sdk", args: ["erc20 approve"], display: `alkahest-sdk erc20 approve --token ${token} --amount ${amount}` }, consequence: "Approve exactly 1 USDC for the escrow obligation and spend gas." });
+if (!approve) throw new Error("USDC approval was not confirmed.");
+const approvalHash = await client.erc20.util.approve({ address: token, value: amount }, "escrow");
+await wallet.waitForTransactionReceipt({ hash: approvalHash });
+const create = await interactiveConfirmer({ network: "sepolia", command: { executable: "alkahest-sdk", args: ["erc20 escrow create"], display: `alkahest-sdk erc20 escrow create --token ${token} --amount ${amount} --oracle ${oracle}` }, consequence: "Create the public Sepolia escrow and spend gas." });
+if (!create) throw new Error("USDC escrow creation was not confirmed.");
+const escrow = await client.erc20.escrow.nonTierable.create({ address: token, value: amount }, { arbiter: client.contractAddresses.trustedOracleArbiter, demand }, expiration);
+console.log(JSON.stringify({ approvalHash, escrowTransaction: escrow.hash, escrowUid: escrow.attested.uid, oracle, token, amount: amount.toString() }));
