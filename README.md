@@ -17,7 +17,7 @@ Counsel v1 supports the NLA-backed escrow lifecycle:
 
 The full create, fulfill, arbitrate, and collect lifecycle is proven on a disposable local Anvil chain. The test asserts the recipient token-balance increase.
 
-The same lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The arbitration and collection transactions succeeded. The recipient balance increased by exactly one token unit. The earlier run against the advertised public demo oracle remains pending and is retained as evidence of an upstream service issue.
+The NLA lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The independent-oracle arbitration and collection transactions succeeded. The recipient balance increased by exactly one USDC. The same escrow was then completed from a finalized Bradbury GenLayer decision. The confirmation-gated arbitration and collection succeeded, and the recipient balance increased by exactly 1,000,000 USDC base units.
 
 Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet and public Bradbury deployment and finalized evaluation proofs are complete. Mainnet remains out of scope.
 
@@ -212,9 +212,32 @@ Remove-Item Env:COUNSEL_GENLAYER_BRADBURY
 Remove-Item Env:COUNSEL_GENLAYER_BRADBURY_PRIVATE_KEY
 ```
 
-The test verifies the CLI network before deployment and fails if it is not Bradbury. It deploys the supervisor, evaluates the public GenLayer networks documentation, waits for finality, reads the decision, and requires `approve`. The shared Bradbury and Asimov faucet is documented at https://testnet-faucet.genlayer.foundation. The proof does not run as part of `npm run check`.\n\n- Final supervisor contract: `0x3A3aD40eBD3AdcbFd79467b55C8e64304093FC4a`\n- Finalized evaluation transaction: `0x5807edb7964e8bf9f5c356ec889a521e84760ab63f96a83bc031a6d7d726ed3b`\n- Final verdict: `approve`\n- Canonical input hash: `0x9acf3e0e44b7472853bfd40b05a90b3ab53a0b025a485f578dbb8496aa0a9d2e`\n\nThe public Bradbury proof is complete for the byte adapter path.
+The test verifies the CLI network before deployment and fails if it is not Bradbury. It deploys the supervisor, evaluates the public GenLayer networks documentation, waits for finality, reads the decision, and requires `approve`. The shared Bradbury and Asimov faucet is documented at https://testnet-faucet.genlayer.foundation. The proof does not run as part of `npm run check`.
 
-The public Sepolia escrow evidence above proves the NLA create, fulfill, arbitration, collection, and balance delta. It used the independent Sepolia oracle path. A public Sepolia escrow arbitrated from a finalized GenLayer decision is not claimed because `data/sepolia-deployment.json` has no public contract addresses and no funded signer is configured. Do not run a new public mutation until a disposable funded Sepolia signer and verified deployment addresses are available.
+- Final supervisor contract: `0x3A3aD40eBD3AdcbFd79467b55C8e64304093FC4a`
+- Finalized evaluation transaction: `0x5807edb7964e8bf9f5c356ec889a521e84760ab63f96a83bc031a6d7d726ed3b`
+- Final verdict: `approve`
+- Canonical input hash: `0x9acf3e0e44b7472853bfd40b05a90b3ab53a0b025a485f578dbb8496aa0a9d2e`
+
+The public Bradbury proof is complete for the byte adapter path.
+
+The public Sepolia escrow evidence above proves the NLA create, fulfill, independent-oracle arbitration, collection, and balance delta. The combined GenLayer to Sepolia proof is also complete for the same escrow. The finalized Bradbury decision was read as `approve`, then forwarded through a confirmation-gated arbitration request and arbitration transaction, followed by collection. The final recipient balance delta was 1,000,000 USDC base units.
+
+### Combined Bradbury to Sepolia proof
+
+- Bradbury supervisor: `0xa835AF23579a3dE4d638A532621c917917fBc9D1`
+- Finalized Bradbury evaluation: `0x2ddbcc61fe4d5d02be8d2c8c8f9a91ed7dbc6a26ac7bcb94aab713a556c6dee7`
+- Bradbury decision input hash: `0xdb3294b3c38d1d4bff0b1a1a8257fd2fce4d3f0c1f4a4bd03f5b3a2a0b9c5e7a`
+- Bradbury verdict: `approve`
+- Sepolia arbitration request: `0x8e63c12a45be03278e648682b794d1c5c347c652c21a2d8b3be68fd650c6c8a9`
+- Sepolia arbitration: `0x50cc3c6c7371c52c14be959cfaac2901f4c9910c56941b2a87cda47ba4a81b39`
+- Sepolia collection: `0x17f998a92ff0602ec490667846cab665fb02db366c410da005b87135c6f76600`
+- Escrow UID: `0x0938b107e40dc17473dacadb3b046a566e41acca42e452bdf5d1796ade5923b7`
+- Fulfillment UID: `0xb74e1a541a38732e2d0cfbe129c8783b80b75fb4df0cd60bcc2a3d25727e04d0`
+- USDC balance: `19,000,000` to `20,000,000` base units
+- Verified delta: `1,000,000` base units (1 USDC)
+
+The public proof scripts use `COUNSEL_ORACLE_PRIVATE_KEY` only from the local process environment. They never write the key to a receipt or source file. The request step must use the fulfillment UID, not the escrow UID. The public RPC range limit is handled by passing the confirmed request block to the arbitration script.
 
 ## Alkahest local proof
 

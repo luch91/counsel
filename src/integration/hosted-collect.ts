@@ -33,8 +33,13 @@ function encodeCalldata(value: unknown): Uint8Array {
 }
 
 function decodeCalldataString(value: unknown): string {
-  if (typeof value !== "string") throw new Error(`Hosted read returned non-string data: ${String(value)}`);
-  const normalized = (value.startsWith("0x") ? value : `0x${value}`) as `0x${string}`;
+  const encoded = typeof value === "string"
+    ? value
+    : value && typeof value === "object" && typeof (value as { data?: unknown }).data === "string"
+      ? (value as { data: string }).data
+      : undefined;
+  if (!encoded) throw new Error(`Hosted read returned no encoded data: ${String(value)}`);
+  const normalized = (encoded.startsWith("0x") ? encoded : `0x${encoded}`) as `0x${string}`;
   const bytes = hexToBytes(normalized); let offset = 0; let n = 0; let shift = 0;
   while (true) { const b = bytes[offset++]; n |= (b & 0x7f) << shift; if (!(b & 0x80)) break; shift += 7; }
   const type = n & 7; const length = n >>> 3; if (type !== 4) throw new Error(`Expected string calldata result, got type ${type}`);
