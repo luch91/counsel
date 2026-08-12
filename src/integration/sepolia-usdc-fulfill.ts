@@ -1,0 +1,20 @@
+import { contractAddresses, makeClient } from "alkahest-ts";
+import { createWalletClient, http, publicActions } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { sepolia } from "viem/chains";
+import { interactiveConfirmer } from "../cli-wrapper/confirm.js";
+
+const privateKey = process.env.COUNSEL_ORACLE_PRIVATE_KEY;
+if (!privateKey || !/^(0x)?[a-fA-F0-9]{64}$/.test(privateKey)) throw new Error("Set COUNSEL_ORACLE_PRIVATE_KEY locally.");
+const oracle = (process.env.COUNSEL_SEPOLIA_ORACLE_ADDRESS ?? "0x43605143aD07537aD42158D31dFF51B2d035Ced3") as `0x${string}`;
+const escrowUid = (process.env.COUNSEL_SEPOLIA_ESCROW_UID ?? "0x0938b107e40dc17473dacadb3b046a566e41acca42e452bdf5d1796ade5923b7") as `0x${string}`;
+const rpcUrl = process.env.COUNSEL_SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com";
+const fulfillment = "Counsel independent Sepolia USDC proof 2026-08-12. Token contract: 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238. Oracle: 0x43605143aD07537aD42158D31dFF51B2d035Ced3.";
+const account = privateKeyToAccount((privateKey.startsWith("0x") ? privateKey : `0x${privateKey}`) as `0x${string}`);
+if (account.address.toLowerCase() !== oracle.toLowerCase()) throw new Error(`Key derives ${account.address}, not ${oracle}.`);
+const wallet = createWalletClient({ account, chain: sepolia, transport: http(rpcUrl) }).extend(publicActions);
+const client = makeClient(wallet, contractAddresses["Ethereum Sepolia"]);
+const confirmed = await interactiveConfirmer({ network: "sepolia", command: { executable: "alkahest-sdk", args: ["string create"], display: `alkahest-sdk string create --ref-uid ${escrowUid}` }, consequence: "Submit the fulfillment attestation and spend gas." });
+if (!confirmed) throw new Error("Fulfillment was not confirmed.");
+const result = await client.stringObligation.doObligation(fulfillment, undefined, escrowUid);
+console.log(JSON.stringify({ fulfillmentUid: result.attested.uid, transactionHash: result.hash, escrowUid, fulfillment }));
