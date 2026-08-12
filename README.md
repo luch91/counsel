@@ -19,7 +19,7 @@ The full create, fulfill, arbitrate, and collect lifecycle is proven on a dispos
 
 The NLA lifecycle is also proven on public Ethereum Sepolia with a separate testnet-only oracle wallet. The independent-oracle arbitration and collection transactions succeeded. The recipient balance increased by exactly one USDC. The same escrow was then completed from a finalized Bradbury GenLayer decision. The confirmation-gated arbitration and collection succeeded, and the recipient balance increased by exactly 1,000,000 USDC base units.
 
-Counsel v1.1 development has started. The merged supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client now submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet and public Bradbury deployment and finalized evaluation proofs are complete. Mainnet remains out of scope.
+Counsel v1.1 supervision is complete. The supervision domain provides canonical SHA-256 input binding, finality checks, `observe` and `approval-gated` modes, and supervision receipt fields. The GenLayer Intelligent Contract uses public HTTPS evidence, independent validator execution, and immutable decisions. Direct-mode tests cover the contract. The TypeScript client submits evaluations behind a confirmation gate and reads finalized decisions through the GenLayer JSON-RPC interface. Hosted Studionet and public Bradbury deployment and finalized evaluation proofs are complete. Mainnet remains out of scope.
 
 ## Safety properties
 
@@ -36,7 +36,10 @@ Counsel v1.1 development has started. The merged supervision domain provides can
 ## Project layout
 
 - `src/counsel/`: Demand drafting, oracle-neutrality checks, and fulfillment-review logic. These modules do not cause external effects.
+- `src/agent/`: The NLA Counsel orchestrator and the GenLayer arbitration bridge.
+- `src/alkahest-wrapper/`: Confirmation-gated Alkahest CLI commands and AlkahestCounsel.
 - `src/cli-wrapper/`: Typed NLA commands, active-network verification, confirmation gates, and safe process execution.
+- `src/cli.ts`: Read-only standalone CLI entry point.
 - `src/sdk-wrapper/`: Trusted-oracle arbitration bridge for the missing NLA 1.1.1 CLI command.
 - `src/supervision/`: GenLayer decision schemas, canonical input hashing, finality checks, and mode rules.
 - `src/genlayer/`: Confirmation-gated GenLayer evaluation submission and finalized-decision reader.
@@ -55,6 +58,24 @@ Counsel v1.1 development has started. The merged supervision domain provides can
 - Foundry/Anvil for local-chain verification
 - NLA CLI 1.1.1 or a compatible later release
 
+## Packaging
+
+Counsel is configured for three additive forms:
+
+- Claude Code plugin: run `claude --plugin-dir .` from this repository. The `.claude-plugin/plugin.json` manifest and root `SKILL.md` provide the plugin metadata and skill instructions. Marketplace installation requires a separate marketplace submission.
+- npm package: the compiled public API is exported from `dist/index.js`. The package is not published yet. Use `npm pack --dry-run` to inspect it before publishing.
+- Standalone CLI: after `npm run build`, run `node dist/cli.js --help`, or use the `counsel` binary from an installed package. The CLI provides read-only demand drafting, oracle checks, and fulfillment review. Escrow mutations remain available only through the confirmation-gated typed clients.
+
+CLI commands:
+
+```text
+counsel draft-demand --goal <text> [--criterion <text>] [--evidence <text>] [--deadline <text>]
+counsel check-oracle --address <evm-address> [--buyer <evm-address>] [--seller <evm-address>] [--neutral <evm-address>]
+counsel review-fulfillment --demand <text> --text <text> [--criterion <text>]
+```
+
+The package does not bundle an AI model. Model selection remains with Claude Code, GenLayer validator configuration, or an injected application integration.
+
 Install project and CLI dependencies:
 
 ```powershell
@@ -72,7 +93,7 @@ Run the complete offline verification:
 npm run check
 ```
 
-This runs type checking, 41 TypeScript tests, 9 GenLayer direct-mode tests, the production build, and the non-mutating demo. Individual commands are also available:
+This runs type checking, 67 TypeScript tests, 10 GenLayer direct-mode tests, the production build, and the non-mutating demo. Individual commands are also available:
 
 ```powershell
 npm run typecheck
@@ -255,7 +276,7 @@ The implementation follows the official [Internet Court skill](https://github.co
 
 ### Local manual relay proof
 
-The repository includes a minimal EVM revocation controller for the manual relay mode described in [issue #17](https://github.com/luch91/counsel/issues/17). It accepts only the configured relayer, rejects replayed decisions, rejects expired decisions, and supports `constrain`, `revoke`, and `pause` outcomes. This is a local proof adapter, not a public Internet Court deployment.
+The repository includes a minimal EVM revocation controller for the manual relay mode described in [issue #18](https://github.com/internet-court/internet-court-skill/issues/18). It accepts only the configured relayer, rejects replayed decisions, rejects expired decisions, and supports `constrain`, `revoke`, and `pause` outcomes. This is a local proof adapter, not a public Internet Court deployment.
 
 With Anvil running on `http://127.0.0.1:8545`, run:
 
@@ -271,11 +292,11 @@ The script asks for an explicit `YES` confirmation before deployment and relay. 
 
 The public Bradbury bridge path is proven with the official bridge boilerplate. The verified settings are RPC `https://rpc-bradbury.genlayer.com`, chain ID `4221`, and the `testnetBradbury` GenLayerJS chain.
 
-The proof found and corrected three integration gaps:
+The proof found and corrected three integration issues in the tested deployment path:
 
 - Current GenLayerJS can return `get_message` as a plain object. The relay accepts both object and `Map` responses.
 - A relay hash is marked as used only after a successful relay. A failed relay can be retried safely.
-- The Base receiver dispatches a verified packet to its configured application target. The destination target is a `StringReceiver`, not the bridge receiver itself.
+- The tested local Base receiver was corrected to dispatch a verified packet to its configured application target. In the upstream hub-and-spoke design, the EVM `BridgeReceiver` stores EVM-to-GenLayer messages for polling; the GenLayer receiver performs target dispatch. The destination application target is a `StringReceiver`, not the bridge receiver itself.
 
 Evidence:
 

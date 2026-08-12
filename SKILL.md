@@ -33,7 +33,7 @@ Seller flow:
 
 Oracle neutrality supports an injected affiliation resolver for external identity or reputation data. The default behavior only checks exact counterparty matches and known-neutral addresses; genuine sybil or affiliation detection needs an external resolver. Studio integration remains opt-in. Bradbury public proof is complete for the tested byte adapter: the supervisor deployment and evaluation finalized, and `get_decision` returned `approve`. The Bradbury bridge destination proof is also complete: a finalized message reached a Base Sepolia `StringReceiver`, and `getMessageCount() == 1`. Mainnet remains out of scope.
 
-The bridge proof found and corrected three integration gaps: GenLayerJS object responses were accepted alongside `Map` responses, relay hashes were marked as used only after successful submission, and the EVM receiver dispatched verified packets to the configured application target. The upstream bridge pull request is pending.
+The bridge proof found and corrected three integration issues in the tested deployment path: GenLayerJS object responses were accepted alongside `Map` responses, relay hashes were marked as used only after successful submission, and the tested local Base receiver dispatched verified packets to the configured application target. In the upstream hub-and-spoke design, the EVM `BridgeReceiver` stores EVM-to-GenLayer messages for polling, while the GenLayer receiver dispatches to the target Intelligent Contract. The upstream bridge pull request is pending.
 
 ## What Counsel never does
 

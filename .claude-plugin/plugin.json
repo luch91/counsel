@@ -1,0 +1,13 @@
+{
+  "name": "counsel",
+  "description": "Safety-focused orchestration for NLA and Alkahest escrows with GenLayer supervision.",
+  "version": "1.2.0",
+  "author": {
+    "name": "luch91"
+  },
+  "repository": "https://github.com/luch91/counsel",
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

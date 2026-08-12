@@ -1,8 +1,36 @@
 {
   "name": "counsel",
   "version": "1.2.0",
-  "private": true,
+  "private": false,
   "type": "module",
+  "bin": {
+    "counsel": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "import": "./dist/agent/index.js"
+    },
+    "./counsel": {
+      "types": "./dist/counsel/index.d.ts",
+      "import": "./dist/counsel/index.js"
+    },
+    "./supervision": {
+      "types": "./dist/supervision/index.d.ts",
+      "import": "./dist/supervision/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "SKILL.md",
+    ".claude-plugin"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -26,16 +54,16 @@
     "check": "npm run typecheck && npm test && npm run test:genlayer && npm run build && npm run demo"
   },
   "dependencies": {
+    "alkahest-ts": "^0.7.2",
+    "viem": "^2.55.5",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
     "alkahest-cli": "^0.1.0",
-    "alkahest-ts": "^0.7.2",
     "solc": "^0.8.24",
     "tsx": "^4.16.2",
     "typescript": "^5.5.4",
-    "viem": "^2.55.5",
     "vitest": "^4.1.10"
   }
 }
