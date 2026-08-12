@@ -258,6 +258,30 @@ The public Sepolia escrow evidence above proves the NLA create, fulfill, indepen
 - USDC balance: `19,000,000` to `20,000,000` base units
 - Verified delta: `1,000,000` base units (1 USDC)
 
+### Repeatable public Bradbury to Sepolia proof
+
+The public proof can be run as one opt-in command after the Bradbury evaluation and Sepolia escrow and fulfillment already exist. It reads the finalized Bradbury decision, requests Sepolia arbitration, maps the approved decision through the confirmation-gated bridge, collects the escrow, and verifies the recipient token balance increase. It does not submit a new Bradbury evaluation or create a new escrow. Those inputs must be supplied explicitly so an old transaction cannot be used by accident.
+
+Set these variables in the local process only:
+
+```powershell
+$env:COUNSEL_PUBLIC_BRADBURY_SEPOLIA_PROOF = "1"
+$env:COUNSEL_ORACLE_PRIVATE_KEY = "<local disposable Sepolia oracle key>"
+$env:COUNSEL_SEPOLIA_ORACLE_ADDRESS = "<oracle address>"
+$env:COUNSEL_SEPOLIA_TOKEN_ADDRESS = "<Sepolia token address>"
+$env:COUNSEL_SEPOLIA_ESCROW_UID = "<escrow UID>"
+$env:COUNSEL_SEPOLIA_FULFILLMENT_UID = "<fulfillment UID>"
+$env:COUNSEL_BRADBURY_TX_ID = "<finalized Bradbury transaction>"
+$env:COUNSEL_BRADBURY_CONTRACT = "<Bradbury supervisor address>"
+$env:COUNSEL_BRADBURY_RPC_URL = "<Bradbury JSON-RPC endpoint>"
+$env:COUNSEL_PROOF_DEMAND = "<exact demand used by the Bradbury evaluation>"
+$env:COUNSEL_PROOF_FULFILLMENT = "<exact fulfillment used by the Bradbury evaluation>"
+$env:COUNSEL_PROOF_EVIDENCE_JSON = '["<evidence URL>"]'
+npm run public:bradbury-sepolia-proof
+```
+
+The command requires explicit `YES` confirmation for the arbitration request, arbitration, and collection. It stops on any non-finalized or non-`approve` Bradbury decision, never treats `undetermined` as approval, and fails unless the final Sepolia token balance increases. It is not part of `npm run check` and must not be run with a mainnet endpoint or a production key.
+
 The public proof scripts use `COUNSEL_ORACLE_PRIVATE_KEY` only from the local process environment. They never write the key to a receipt or source file. The request step must use the fulfillment UID, not the escrow UID. The public RPC range limit is handled by passing the confirmed request block to the arbitration script.
 
 ## Alkahest local proof

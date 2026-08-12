@@ -44,6 +44,7 @@
     "sepolia:usdc-request-arbitration": "tsx src/integration/sepolia-usdc-request-arbitration.ts",
     "sepolia:usdc-arbitrate": "tsx src/integration/sepolia-usdc-arbitrate.ts",
     "sepolia:usdc-collect": "tsx src/integration/sepolia-usdc-collect.ts",
+    "public:bradbury-sepolia-proof": "tsx src/integration/public-bradbury-sepolia-proof.ts",
     "local:combined-proof": "tsx src/integration/local-combined-proof.ts",
     "compile:relay": "node scripts/compile-relay.mjs",
     "local:relay-proof": "tsx src/integration/local-relay-proof.ts",
