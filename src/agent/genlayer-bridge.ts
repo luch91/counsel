@@ -8,6 +8,9 @@ export interface GenLayerArbitrationInput { transactionId: `0x${string}`; superv
 export interface GenLayerArbitrationResult { verdict: "approve" | "reject"; decision: boolean; transactionId: `0x${string}`; arbitration?: TrustedOracleArbitrationResult; }
 
 export async function arbitrateFromGenLayer(input: GenLayerArbitrationInput, dependencies: { genlayer: CounselGenLayerClient; oracle: TrustedOracleClient; receipts: ReceiptStore }): Promise<GenLayerArbitrationResult> {
+  if (input.fulfillmentUid.toLowerCase() !== input.supervisionInput.fulfillmentUid.toLowerCase()) {
+    throw new Error("Forwarded fulfillment UID does not match the fulfillment reviewed by GenLayer.");
+  }
   const result = await dependencies.genlayer.readFinalizedDecision(input.transactionId, input.supervisionInput);
   if (!result.decision) throw new Error("GenLayer did not return a finalized decision.");
   const assessment = assessSupervisionDecision({ mode: input.mode ?? "approval-gated", expectedInput: input.supervisionInput, decision: result.decision });

@@ -1,6 +1,7 @@
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 
 from genlayer import *
+from hashlib import sha256
 import json
 
 
@@ -42,10 +43,24 @@ class CounselSupervisor(gl.Contract):
             evidence_references_json,
             policy_version,
         )
+        demand = demand.strip()
+        fulfillment = fulfillment.strip()
+        policy_version = policy_version.strip()
+        evidence_urls = self._parse_evidence_references(evidence_references_json)
+        expected_hash = self._derive_input_hash(
+            chain_id,
+            escrow_uid,
+            fulfillment_uid,
+            demand,
+            fulfillment,
+            evidence_urls,
+            policy_version,
+        )
+        if input_hash != expected_hash:
+            raise gl.vm.UserError("INPUT_HASH_MISMATCH")
         if self.decisions.get(input_hash, "") != "":
             raise gl.vm.UserError("DECISION_EXISTS")
 
-        evidence_urls = self._parse_evidence_references(evidence_references_json)
         if len(evidence_urls) == 0:
             result = {
                 "verdict": "undetermined",
@@ -158,6 +173,8 @@ class CounselSupervisor(gl.Contract):
             raise gl.vm.UserError("INVALID_EVIDENCE")
         normalized = []
         for reference in references:
+            if isinstance(reference, str):
+                reference = reference.strip()
             if (
                 not isinstance(reference, str)
                 or not reference.startswith("https://")
@@ -166,6 +183,31 @@ class CounselSupervisor(gl.Contract):
                 raise gl.vm.UserError("INVALID_EVIDENCE_REFERENCE")
             normalized.append(reference)
         return normalized
+
+    def _derive_input_hash(
+        self,
+        chain_id: u64,
+        escrow_uid: str,
+        fulfillment_uid: str,
+        demand: str,
+        fulfillment: str,
+        evidence_references: list[str],
+        policy_version: str,
+    ) -> str:
+        canonical = json.dumps(
+            {
+                "chainId": chain_id,
+                "escrowUid": escrow_uid.lower(),
+                "fulfillmentUid": fulfillment_uid.lower(),
+                "demand": demand,
+                "fulfillment": fulfillment,
+                "evidenceReferences": evidence_references,
+                "policyVersion": policy_version,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        return "0x" + sha256(canonical.encode("utf-8")).hexdigest()
 
     def _fetch_evidence(self, evidence_urls: list[str]) -> list[dict]:
         evidence = []
