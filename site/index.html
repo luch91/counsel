@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Counsel is a safety-focused agreement, evidence, escrow, and adjudication coordinator for agent-assisted transactions." />
+    <title>Counsel | Agreement to settlement</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Counsel home">
+        <svg class="brand-mark" viewBox="0 0 112 48" role="img" aria-label="Counsel">
+          <g fill="none" stroke-linecap="round" stroke-width="7">
+            <path d="M38 12 A17 17 0 1 0 38 36" stroke="#102A43" />
+            <path d="M18 36 A17 17 0 1 0 18 12" stroke="#B87333" />
+          </g>
+          <text x="51" y="31" fill="#102A43" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">Counsel</text>
+        </svg>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#workflow">Workflow</a>
+        <a href="#safety">Safety</a>
+        <a href="https://github.com/luch91/counsel" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+      <a class="button button-small" href="https://github.com/luch91/counsel" target="_blank" rel="noreferrer">View repository</a>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="hero-copy">
+          <p class="eyebrow">AGREEMENT TO SETTLEMENT</p>
+          <h1>Make every decision<br /><span>verifiable.</span></h1>
+          <p class="hero-lede">Counsel coordinates agent-assisted transactions across intent, evidence, escrow, adjudication, and settlement.</p>
+          <div class="hero-actions">
+            <a class="button" href="#workflow">Explore the workflow <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://github.com/luch91/counsel/blob/main/README.md" target="_blank" rel="noreferrer">Read the documentation</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Counsel system summary">
+          <div class="panel-top"><span class="status-dot"></span> Counsel protocol</div>
+          <div class="panel-line"><span>Decision state</span><strong>Approval gated</strong></div>
+          <div class="panel-line"><span>Evidence binding</span><strong>Canonical hash</strong></div>
+          <div class="panel-line"><span>Settlement</span><strong>Receipt verified</strong></div>
+          <div class="panel-foot">No private keys. No silent approvals.</div>
+        </div>
+      </section>
+
+      <section id="workflow" class="workflow shell">
+        <div class="section-intro">
+          <p class="eyebrow">THE COUNSEL MODEL</p>
+          <h2>One clear path from intent to settlement.</h2>
+          <p>Each stage creates a reviewable record. A failed check stops the flow before an unsafe action can reach the chain.</p>
+        </div>
+        <div class="stage-grid" role="list" aria-label="Counsel workflow stages">
+          <button class="stage active" type="button" data-stage="intent" aria-controls="stage-detail" aria-selected="true"><span class="stage-number">01</span><span class="stage-title">Intent</span><span class="stage-description">The principal states a goal and selects the buyer or seller role.</span><span class="stage-tag">Principal input</span></button>
+          <button class="stage" type="button" data-stage="demand" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">02</span><span class="stage-title">Demand</span><span class="stage-description">Deliverables, acceptance criteria, evidence, deadline, and decision rule.</span><span class="stage-tag">Structured terms</span></button>
+          <button class="stage" type="button" data-stage="preflight" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">03</span><span class="stage-title">Preflight</span><span class="stage-description">Oracle neutrality, demand quality, and fulfillment manipulation checks.</span><span class="stage-tag">Risk controls</span></button>
+          <button class="stage" type="button" data-stage="escrow" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">04</span><span class="stage-title">Escrow</span><span class="stage-description">Confirmation-gated NLA or Alkahest actions prepare the obligation.</span><span class="stage-tag">Human approval</span></button>
+          <button class="stage" type="button" data-stage="evidence" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">05</span><span class="stage-title">Evidence</span><span class="stage-description">Demand, fulfillment, evidence, escrow UID, and fulfillment UID are bound.</span><span class="stage-tag">Canonical input</span></button>
+          <button class="stage" type="button" data-stage="adjudication" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">06</span><span class="stage-title">Adjudication</span><span class="stage-description">GenLayer or a trusted oracle evaluates the fulfillment and evidence.</span><span class="stage-tag">Independent decision</span></button>
+          <button class="stage stage-wide" type="button" data-stage="settlement" aria-controls="stage-detail" aria-selected="false"><span class="stage-number">07</span><span class="stage-title">Settlement and record</span><span class="stage-description">Only a verified decision can reach collection. Counsel confirms the balance delta and stores the receipt.</span><span class="stage-tag">Final record</span></button>
+        </div>
+        <div id="stage-detail" class="stage-detail" aria-live="polite">
+          <div><p class="eyebrow">SELECTED STAGE</p><h3 id="stage-detail-title">Intent</h3></div>
+          <p id="stage-detail-copy">The principal states a goal and chooses the buyer or seller role. Counsel uses this context to guide every later review.</p>
+        </div>
+      </section>
+
+      <section id="safety" class="safety shell">
+        <div class="safety-card">
+          <div><p class="eyebrow">BUILT FOR CONTROL</p><h2>Safety is part of the flow.</h2></div>
+          <div class="safety-list">
+            <p><span>01</span> Every state-changing action requires explicit human confirmation.</p>
+            <p><span>02</span> Undetermined, mismatched, and non-finalized decisions are hard stops.</p>
+            <p><span>03</span> Counsel never holds private keys or targets mainnet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="proof shell">
+        <div class="proof-copy"><p class="eyebrow">PROVEN IN PRACTICE</p><h2>From local Anvil to public testnet.</h2><p>The toolkit is tested across local escrow lifecycles, GenLayer supervision, Sepolia settlement, and the Bradbury bridge path.</p></div>
+        <div class="proof-stats"><div><strong>7</strong><span>stages</span></div><div><strong>2</strong><span>escrow backends</span></div><div><strong>0</strong><span>private keys held</span></div></div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell"><span>© 2026 Counsel</span><span>MIT licensed · Built for verifiable coordination</span></footer>
+    <script src="./app.js"></script>
+  </body>
+</html>
