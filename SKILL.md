@@ -7,6 +7,20 @@ description: Supports one buyer or seller in an Arkhai NLA escrow. Drafts demand
 
 Counsel is an orchestrator and safety layer for one buyer or seller in an Arkhai Natural Language Agreement escrow.
 
+## Operating model
+
+Counsel is a safety-focused agreement, evidence, escrow, and adjudication coordinator for agent-assisted transactions. It follows seven stages:
+
+1. **Intent:** The principal states a goal and selects the buyer or seller role.
+2. **Demand:** Counsel drafts the deliverable, acceptance criteria, evidence requirements, deadline, and decision rule.
+3. **Preflight:** Counsel checks oracle neutrality, reviews counterparty demands, and flags vague or manipulative fulfillment text.
+4. **Escrow:** Counsel prepares NLA or Alkahest actions through confirmation-gated clients.
+5. **Evidence:** Counsel binds the demand, fulfillment, evidence, escrow UID, and fulfillment UID into canonical supervision input.
+6. **Adjudication:** GenLayer or a trusted oracle evaluates the fulfillment. Undetermined, mismatched, non-finalized, and cross-fulfillment results stop the flow.
+7. **Settlement and record:** Counsel forwards only the verified decision, collects or rejects the escrow, verifies the balance change, and stores receipts.
+
+Counsel is not a counterparty marketplace, identity or reputation registry, wallet custodian, autonomous payment agent, general negotiation protocol, or public court deployment.
+
 ## Scope
 
 The `Counsel` class in `src/agent/` coordinates demand drafting, oracle checks, fulfillment review, escrow actions, arbitration, collection, and receipt logging. It calls the existing typed clients. It does not replace them.

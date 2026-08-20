@@ -1,8 +1,24 @@
 # Counsel
 
+Counsel is licensed under the [MIT License](./LICENSE).
+
 Counsel supports buyers and sellers who use Arkhai Natural Language Agreement (NLA) escrows. It drafts precise demands. It checks the selected oracle for conflicts of interest. It reviews fulfillment text for manipulation. It records each escrow action in an append-only receipt log.
 
 Counsel is not an autonomous wallet. It never receives private-key material, refuses mainnet, and requires explicit human confirmation before every state-changing operation.
+
+## Counsel model
+
+Counsel is a safety-focused agreement, evidence, escrow, and adjudication coordinator for agent-assisted transactions. Its workflow has seven stages:
+
+1. **Intent:** The principal states a goal and selects the buyer or seller role.
+2. **Demand:** Counsel drafts the deliverable, acceptance criteria, evidence requirements, deadline, and decision rule.
+3. **Preflight:** Counsel checks oracle neutrality, reviews counterparty demands, and flags vague or manipulative fulfillment text.
+4. **Escrow:** Counsel prepares NLA or Alkahest actions through confirmation-gated clients.
+5. **Evidence:** Counsel binds the demand, fulfillment, evidence, escrow UID, and fulfillment UID into canonical supervision input.
+6. **Adjudication:** GenLayer or a trusted oracle evaluates the fulfillment. Undetermined, mismatched, non-finalized, and cross-fulfillment results stop the flow.
+7. **Settlement and record:** Counsel forwards only the verified decision, collects or rejects the escrow, verifies the balance change, and stores receipts.
+
+Counsel is not a counterparty marketplace, identity or reputation registry, wallet custodian, autonomous payment agent, general negotiation protocol, or public court deployment.
 
 ## Current status
 
@@ -75,6 +91,12 @@ counsel review-fulfillment --demand <text> --text <text> [--criterion <text>]
 ```
 
 The package does not bundle an AI model. Model selection remains with Claude Code, GenLayer validator configuration, or an injected application integration.
+
+## Web site
+
+The static project site is in `site/`. It presents the seven-stage Counsel workflow, safety controls, and proof status without adding a runtime dependency to the package. The `Deploy Counsel site` GitHub Actions workflow publishes it to GitHub Pages on pushes to `main`.
+
+To enable deployment, open the repository settings, choose **Pages**, set the source to **GitHub Actions**, and push to `main`. The published address will be shown in the workflow deployment summary.
 
 Install project and CLI dependencies:
 
