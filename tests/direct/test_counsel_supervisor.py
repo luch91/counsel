@@ -157,6 +157,26 @@ def test_non_https_evidence_is_rejected(direct_vm, direct_deploy):
         contract.evaluate(*evaluation_args(evidence=["http://example.com/evidence"]))
 
 
+def test_unauthorized_submitter_cannot_preempt_immutable_decision(direct_vm, direct_deploy):
+    contract = deploy(direct_deploy)
+    direct_vm.sender = "0x" + ("e" * 40)
+
+    with direct_vm.expect_revert("UNAUTHORIZED_SUBMITTER"):
+        contract.evaluate(*evaluation_args())
+
+    assert contract.get_decision(canonical_input_hash()) == ""
+
+
+def test_admissible_evidence_rejects_embedded_credentials_and_ports(direct_vm, direct_deploy):
+    contract = deploy(direct_deploy)
+
+    with direct_vm.expect_revert("INVALID_EVIDENCE_REFERENCE"):
+        contract.evaluate(*evaluation_args(evidence=["https://user:password@example.com/evidence"]))
+
+    with direct_vm.expect_revert("INVALID_EVIDENCE_REFERENCE"):
+        contract.evaluate(*evaluation_args(evidence=["https://example.com:8443/evidence"]))
+
+
 def test_fulfillment_instruction_does_not_bypass_evidence_review(
     direct_vm,
     direct_deploy,

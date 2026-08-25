@@ -34,6 +34,13 @@ export const counselSupervisorAbi = [
     inputs: [{ name: "input_hash", type: "string" }],
     outputs: [{ name: "", type: "string" }],
   },
+  {
+    type: "function",
+    name: "get_authorized_submitter",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "string" }],
+  },
 ] as const;
 
 export interface GenLayerReadClient {

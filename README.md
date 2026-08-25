@@ -45,6 +45,8 @@ Counsel v1.1 supervision is complete. The supervision domain provides canonical 
 - Mainnet is outside the accepted network schema.
 - Demand and fulfillment text are passed as argument arrays without a shell.
 - The SDK arbitration bridge requires the escrow-encoded oracle to match the actual signer.
+- The GenLayer supervisor binds evaluation writes to the deployer address. An unrelated caller cannot preempt the immutable first decision.
+- Evidence references must use public HTTPS authorities without embedded credentials, explicit ports, or local addresses. Each reference is fetched by validators before it is admissible.
 - Public SDK arbitration requires a verified absence of an existing decision. It can then start from the verified request block to meet RPC log-range limits.
 - Fulfillment text is screened for prompt injection and missing evidence before submission.
 - Receipts are append-only and stored under `data/receipts.json`.

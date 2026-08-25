@@ -1,5 +1,6 @@
 import json
 import os
+from hashlib import sha256
 
 import pytest
 
@@ -16,7 +17,27 @@ if os.environ.get("COUNSEL_GENLAYER_HOSTED") != "1":
 
 
 def test_hosted_studionet_returns_approve_for_public_documentation():
-    input_hash = "0x" + "e" * 64
+    chain_id = 61999
+    escrow_uid = "0x" + "f" * 64
+    fulfillment_uid = "0x" + "1" * 64
+    demand = "The evidence must be an official GenLayer documentation page that describes GenLayer networks."
+    fulfillment = "The evidence is an official GenLayer documentation page that describes GenLayer networks."
+    evidence = ["https://docs.genlayer.com/developers/networks"]
+    policy_version = "counsel-1"
+    canonical = json.dumps(
+        {
+            "chainId": chain_id,
+            "escrowUid": escrow_uid.lower(),
+            "fulfillmentUid": fulfillment_uid.lower(),
+            "demand": demand,
+            "fulfillment": fulfillment,
+            "evidenceReferences": evidence,
+            "policyVersion": policy_version,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    input_hash = "0x" + sha256(canonical.encode("utf-8")).hexdigest()
     factory = get_contract_factory(contract_file_path="counsel_supervisor.py")
     contract = factory.deploy(wait_transaction_status=TransactionStatus.FINALIZED)
     client = get_gl_client()
@@ -25,13 +46,13 @@ def test_hosted_studionet_returns_approve_for_public_documentation():
         function_name="evaluate",
         args=[
             input_hash,
-            61999,
-            "0x" + "f" * 64,
-            "0x" + "1" * 64,
-            "The evidence must be an official GenLayer documentation page that describes GenLayer networks.",
-            "The evidence is an official GenLayer documentation page that describes GenLayer networks.",
-            json.dumps(["https://docs.genlayer.com/developers/networks"]),
-            "counsel-1",
+            chain_id,
+            escrow_uid,
+            fulfillment_uid,
+            demand,
+            fulfillment,
+            json.dumps(evidence),
+            policy_version,
         ],
     )
     receipt = client.wait_for_transaction_receipt(

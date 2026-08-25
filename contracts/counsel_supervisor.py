@@ -17,9 +17,11 @@ MAX_FINDING_LENGTH = 500
 
 class CounselSupervisor(gl.Contract):
     decisions: TreeMap[str, str]
+    authorized_submitter: str
 
     def __init__(self):
         self.decisions = TreeMap()
+        self.authorized_submitter = str(gl.message.sender_address).lower()
 
     @gl.public.write
     def evaluate(
@@ -139,6 +141,10 @@ class CounselSupervisor(gl.Contract):
         self._require_hash(input_hash)
         return self.decisions.get(input_hash, "")
 
+    @gl.public.view
+    def get_authorized_submitter(self) -> str:
+        return self.authorized_submitter
+
     def _validate_request(
         self,
         input_hash: str,
@@ -150,6 +156,7 @@ class CounselSupervisor(gl.Contract):
         evidence_references_json: str,
         policy_version: str,
     ) -> None:
+        self._require_authorized_submitter()
         self._require_hash(input_hash)
         self._require_uid(escrow_uid, "INVALID_ESCROW_UID")
         self._require_uid(fulfillment_uid, "INVALID_FULFILLMENT_UID")
@@ -179,10 +186,28 @@ class CounselSupervisor(gl.Contract):
                 not isinstance(reference, str)
                 or not reference.startswith("https://")
                 or len(reference) > 2048
+                or not self._is_admissible_evidence_url(reference)
             ):
                 raise gl.vm.UserError("INVALID_EVIDENCE_REFERENCE")
             normalized.append(reference)
         return normalized
+
+    def _is_admissible_evidence_url(self, reference: str) -> bool:
+        authority_and_path = reference[len("https://") :]
+        authority = authority_and_path.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+        if len(authority) == 0 or "@" in authority or ":" in authority:
+            return False
+        lowered = authority.lower()
+        if lowered in ("localhost", "localhost.localdomain"):
+            return False
+        if lowered.startswith("127.") or lowered.startswith("0.") or lowered == "::1":
+            return False
+        return True
+
+    def _require_authorized_submitter(self) -> None:
+        sender = str(gl.message.sender_address).lower()
+        if sender != self.authorized_submitter:
+            raise gl.vm.UserError("UNAUTHORIZED_SUBMITTER")
 
     def _derive_input_hash(
         self,

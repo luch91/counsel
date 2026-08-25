@@ -57,7 +57,7 @@ The bridge proof found and corrected three integration issues in the tested depl
 
 ## Safety
 
-Counsel refuses unsafe networks, shell interpolation, private-key arguments, unverified oracle choices, manipulative fulfillment text, and non-finalized approval-gated GenLayer decisions. Every state-changing client call uses its existing confirmation gate. Receipts are append-only.
+Counsel refuses unsafe networks, shell interpolation, private-key arguments, unverified oracle choices, manipulative fulfillment text, and non-finalized approval-gated GenLayer decisions. The GenLayer supervisor binds evaluation writes to its deployer and rejects evidence references with credentials, explicit ports, or local addresses. Every state-changing client call uses its existing confirmation gate. Receipts are append-only.
 
 ## Verification
 

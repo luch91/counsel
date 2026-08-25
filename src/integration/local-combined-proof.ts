@@ -15,6 +15,8 @@ import { GenLayerInternetCourtTransport, InternetCourtClient, type AgentPerforma
 class GlsimClient implements GenLayerReadClient, GenLayerWriteClient {
   constructor(private readonly url: string) {}
 
+  private readonly sender = "0x0000000000000000000000000000000000000001";
+
   async request<T>(input: { method: string; params?: readonly unknown[] } | string, params: unknown = []): Promise<T> {
     const response = await fetch(this.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method: typeof input === "string" ? input : input.method, params: typeof input === "string" ? params : input.params ?? [] }) });
     if (!response.ok) {
@@ -37,7 +39,7 @@ class GlsimClient implements GenLayerReadClient, GenLayerWriteClient {
 
   async writeContract(input: Parameters<GenLayerWriteClient["writeContract"]>[0]): Promise<GenLayerHash> {
     const args = input.args.map((value) => typeof value === "bigint" ? Number(value) : value);
-    const result = await this.request<{ tx_hash: GenLayerHash }>("sim_call", { to: input.address, method: input.functionName, args });
+    const result = await this.request<{ tx_hash: GenLayerHash }>("sim_call", { to: input.address, method: input.functionName, args, sender: this.sender });
     return result.tx_hash;
   }
 }
@@ -139,7 +141,7 @@ const supervisionInput = {
   fulfillmentUid,
   demand: demand.demand,
   fulfillment: fulfillmentText,
-  evidenceReferences: ["https://example.com"],
+  evidenceReferences: ["https://docs.genlayer.com"],
   policyVersion: "counsel-1",
 };
 const courtInput: AgentPerformanceReviewInput = {

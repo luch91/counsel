@@ -1,5 +1,6 @@
 import json
 import os
+from hashlib import sha256
 
 import pytest
 
@@ -16,9 +17,27 @@ if os.environ.get("COUNSEL_GENLAYER_INTEGRATION") != "1":
 
 
 def test_counsel_supervisor_deploy_evaluate_and_read_finalized_state():
-    input_hash = "0x" + "1" * 64
+    chain_id = 61127
     escrow_uid = "0x" + "2" * 64
     fulfillment_uid = "0x" + "3" * 64
+    demand = "Provide the report."
+    fulfillment = "The report is available."
+    evidence = []
+    policy_version = "counsel-1"
+    canonical = json.dumps(
+        {
+            "chainId": chain_id,
+            "escrowUid": escrow_uid.lower(),
+            "fulfillmentUid": fulfillment_uid.lower(),
+            "demand": demand,
+            "fulfillment": fulfillment,
+            "evidenceReferences": evidence,
+            "policyVersion": policy_version,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    input_hash = "0x" + sha256(canonical.encode("utf-8")).hexdigest()
     factory = get_contract_factory(contract_file_path="counsel_supervisor.py")
 
     contract = factory.deploy(wait_transaction_status=TransactionStatus.FINALIZED)
@@ -29,13 +48,13 @@ def test_counsel_supervisor_deploy_evaluate_and_read_finalized_state():
         leader_only=True,
         args=[
             input_hash,
-            61127,
+            chain_id,
             escrow_uid,
             fulfillment_uid,
-            "Provide the report.",
-            "The report is available.",
-            "[]",
-            "counsel-1",
+            demand,
+            fulfillment,
+            json.dumps(evidence),
+            policy_version,
         ],
     )
     receipt = client.wait_for_transaction_receipt(

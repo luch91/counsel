@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+from hashlib import sha256
 
 import pytest
 
@@ -42,7 +43,27 @@ def _assert_bradbury_network(request: pytest.FixtureRequest) -> None:
 
 def test_bradbury_returns_approve_for_public_documentation(request: pytest.FixtureRequest):
     _assert_bradbury_network(request)
-    input_hash = "0x" + "b" * 64
+    chain_id = 4221
+    escrow_uid = "0x" + "c" * 64
+    fulfillment_uid = "0x" + "d" * 64
+    demand = "The evidence must be an official GenLayer documentation page that describes GenLayer networks."
+    fulfillment = "The evidence is an official GenLayer documentation page that describes GenLayer networks."
+    evidence = ["https://docs.genlayer.com/developers/networks"]
+    policy_version = "counsel-1"
+    canonical = json.dumps(
+        {
+            "chainId": chain_id,
+            "escrowUid": escrow_uid.lower(),
+            "fulfillmentUid": fulfillment_uid.lower(),
+            "demand": demand,
+            "fulfillment": fulfillment,
+            "evidenceReferences": evidence,
+            "policyVersion": policy_version,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    input_hash = "0x" + sha256(canonical.encode("utf-8")).hexdigest()
     factory = get_contract_factory(contract_file_path="counsel_supervisor.py")
     contract = factory.deploy(wait_transaction_status=TransactionStatus.FINALIZED)
     client = get_gl_client()
@@ -51,13 +72,13 @@ def test_bradbury_returns_approve_for_public_documentation(request: pytest.Fixtu
         function_name="evaluate",
         args=[
             input_hash,
-            61999,
-            "0x" + "c" * 64,
-            "0x" + "d" * 64,
-            "The evidence must be an official GenLayer documentation page that describes GenLayer networks.",
-            "The evidence is an official GenLayer documentation page that describes GenLayer networks.",
-            json.dumps(["https://docs.genlayer.com/developers/networks"]),
-            "counsel-1",
+            chain_id,
+            escrow_uid,
+            fulfillment_uid,
+            demand,
+            fulfillment,
+            json.dumps(evidence),
+            policy_version,
         ],
     )
     receipt = client.wait_for_transaction_receipt(
@@ -74,5 +95,3 @@ def test_bradbury_returns_approve_for_public_documentation(request: pytest.Fixtu
     parsed = json.loads(decision)
     assert parsed["policy_version"] == "counsel-1"
     assert parsed["verdict"] == "approve"
-
-
